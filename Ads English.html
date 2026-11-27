@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Ad Raja — News, Stories & Entertainment</title>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         ★★★  AD NETWORK HEAD CODE — PASTE HERE  ★★★
+         Paste any ad network's head code in this spot and it will run
+         across the whole site (every post + the article view).
+
+         1) PopAds (popunder):
+            Paste the popunder code from your PopAds panel
+            right below this comment.
+
+         2) Google AdSense:
+            Paste the AdSense head script (loaded from
+            pagead2.googlesyndication.com) here. You can also drop
+            AdSense <ins> units inside the banner slots.
+
+         3) Monetag:
+            Paste the Monetag verification meta tag and popunder
+            code here.
+
+         4) Any other network (Adsterra, HilltopAds, PropellerAds, etc.):
+            Their head code goes in this same spot.
+
+         ↓↓↓  PASTE CODE BELOW THIS LINE  ↓↓↓
+
+         ↑↑↑  PASTE CODE ABOVE THIS LINE  ↑↑↑
+         ════════════════════════════════════════════════════════════════════ -->
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#fdf6e3; --ink:#1a1207; --panel:#ffffff; --line:#e8dcc0;
+        --red:#e62117; --blue:#0b5ed7; --yellow:#ffc107; --green:#0f9d58; --muted:#6b5d43;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --bg:#14100a; --ink:#fdf6e3; --panel:#221b10; --line:#3d3220; --muted:#b8a888; }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        padding-bottom:78px;
+      }
+
+      /* ================= AD COMMON =================
+         Every ad slot carries a data-ad-slot attribute.
+         Where to paste PopAds code: inside each slot's .ad-slot box —
+         just replace the demo .creative with the real ad code. */
+      .ad-tag{
+        position:absolute; top:6px; left:6px; z-index:3;
+        background:rgba(0,0,0,.72); color:#fff;
+        font-size:10px; font-weight:700; letter-spacing:.06em;
+        padding:2px 7px; border-radius:3px; text-transform:uppercase;
+      }
+      .ad-close{
+        position:absolute; top:4px; right:4px; z-index:4;
+        width:36px; height:36px; min-height:36px;
+        border:none; border-radius:50%;
+        background:rgba(0,0,0,.72); color:#fff;
+        font-size:17px; line-height:1; cursor:pointer;
+        display:flex; align-items:center; justify-content:center;
+      }
+      /* ===== TIMER — no ad can be closed before its timer ends ===== */
+      .ad-close:disabled{
+        opacity:.55; cursor:not-allowed;
+        background:rgba(0,0,0,.85); color:#ffd21f;
+        font-size:15px; font-weight:900;
+      }
+      .ad-timer{
+        position:absolute; top:9px; right:48px; z-index:4;
+        background:rgba(0,0,0,.85); color:#ffd21f;
+        font-size:11.5px; font-weight:800; letter-spacing:.02em;
+        padding:4px 10px; border-radius:999px;
+        border:1px solid rgba(255,210,31,.5);
+        pointer-events:none; white-space:nowrap;
+        transition:opacity .5s ease;
+      }
+      .ad-timer.done{ color:#7dff9a; border-color:rgba(125,255,154,.5); }
+      .ad-slot{ position:relative; overflow:hidden; border-radius:10px; }
+      .creative{
+        position:absolute; inset:0;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:14px; gap:4px;
+        color:#fff; text-decoration:none;
+      }
+      .creative .big{ font-weight:900; line-height:1.12; text-shadow:0 2px 0 rgba(0,0,0,.25); }
+      .creative .small{ font-weight:600; opacity:.95; }
+      .creative .cta{
+        margin-top:8px; background:#fff; color:#111; font-weight:800;
+        padding:9px 20px; border-radius:999px; font-size:14px;
+        box-shadow:0 3px 0 rgba(0,0,0,.3);
+      }
+      .c-red{ background:linear-gradient(135deg,#ff3d2e,#b30d02); }
+      .c-blue{ background:linear-gradient(135deg,#1e88ff,#0b3fa0); }
+      .c-yellow{ background:linear-gradient(135deg,#ffd21f,#ff8a00); color:#231600; }
+      .c-yellow .big,.c-yellow .small{ text-shadow:none; }
+      .c-green{ background:linear-gradient(135deg,#19c37d,#046c3c); }
+      .c-purple{ background:linear-gradient(135deg,#8e2de2,#4a00e0); }
+      .c-orange{ background:linear-gradient(135deg,#ff8a3d,#d63c00); }
+      .c-teal{ background:linear-gradient(135deg,#00b8a9,#005f56); }
+      .c-pink{ background:linear-gradient(135deg,#ff4d8d,#a10044); }
+
+      .top-ad{ position:sticky; top:0; z-index:50; background:var(--bg); padding:6px 8px 2px; }
+      .top-ad .ad-slot{ height:64px; max-width:970px; margin:0 auto; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+      .top-ad .big{ font-size:18px; }
+      .top-ad .small{ font-size:12px; }
+
+      .ticker{ background:#111; color:#ffd21f; overflow:hidden; white-space:nowrap; font-weight:700; font-size:13px; padding:7px 0; margin-top:4px; }
+      .ticker span{ display:inline-block; padding-right:48px; animation:tick 24s linear infinite; }
+      @keyframes tick{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+      @media (prefers-reduced-motion: reduce){
+        .ticker span{ animation:none; }
+        .pulse{ animation:none !important; }
+      }
+
+      .ad-wide{ margin:16px 0; }
+      .ad-wide .ad-slot{ height:110px; box-shadow:0 3px 14px rgba(0,0,0,.15); }
+      .ad-wide .big{ font-size:clamp(19px,4.5vw,29px); }
+      .ad-wide .small{ font-size:13px; }
+
+      .ad-box{ margin:16px 0; }
+      .ad-box .ad-slot{ height:250px; max-width:420px; margin:0 auto; box-shadow:0 3px 14px rgba(0,0,0,.15); }
+      .ad-box .big{ font-size:25px; }
+      .ad-box .small{ font-size:13.5px; }
+
+      .hero-ad .ad-slot{ height:min(46vw,280px); min-height:180px; box-shadow:0 6px 24px rgba(0,0,0,.22); }
+      .hero-ad .big{ font-size:clamp(25px,6vw,44px); }
+      .hero-ad .small{ font-size:clamp(13px,2.6vw,18px); }
+      .hero-ad .cta{ font-size:16px; padding:11px 26px; }
+
+      .ad-video .ad-slot{ height:min(56vw,400px); min-height:200px; background:#000; box-shadow:0 6px 24px rgba(0,0,0,.3); }
+      .ad-video .creative{ background:radial-gradient(circle at 50% 42%, #37474f, #000 78%); }
+      .play-btn{
+        width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
+        background:var(--red); color:#fff; font-size:29px;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 0 0 8px rgba(230,33,23,.3);
+      }
+      .pulse{ animation:pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+      .ad-video .big{ font-size:clamp(20px,4.5vw,30px); margin-top:12px; }
+      .progress{ position:absolute; left:0; bottom:0; height:5px; background:var(--red); width:0%; z-index:3; }
+
+      .corner-ad{
+        position:fixed; right:12px; bottom:90px; z-index:60;
+        width:190px; height:150px; display:none;
+        box-shadow:0 8px 28px rgba(0,0,0,.35); border-radius:10px;
+      }
+      .corner-ad .big{ font-size:17px; }
+      .corner-ad .small{ font-size:11.5px; }
+      .corner-ad .cta{ font-size:12px; padding:6px 14px; }
+      @media (min-width:760px){ .corner-ad{ display:block; } }
+
+      .bottom-ad{
+        position:fixed; left:0; right:0; bottom:0; z-index:55;
+        background:var(--bg); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow:0 -3px 14px rgba(0,0,0,.2);
+      }
+      .bottom-ad .ad-slot{ height:56px; max-width:970px; margin:0 auto; }
+      .bottom-ad .big{ font-size:16px; }
+      .bottom-ad .small{ font-size:11.5px; }
+
+      .overlay{
+        position:fixed; inset:0; z-index:100;
+        background:rgba(8,5,0,.78);
+        display:flex; align-items:center; justify-content:center; padding:16px;
+      }
+      .overlay[hidden]{ display:none; }
+      .popup{
+        position:relative; width:min(420px,100%); height:min(480px,78vh);
+        border-radius:14px; overflow:hidden;
+        box-shadow:0 20px 60px rgba(0,0,0,.55);
+      }
+      .popup .big{ font-size:31px; }
+      .popup .small{ font-size:15px; }
+      .popup .cta{ font-size:16px; padding:12px 28px; }
+      .popup .ad-close{ width:44px; height:44px; font-size:20px; }
+      .popup .ad-close:disabled{ opacity:.45; cursor:default; }
+      .count-note{
+        position:absolute; bottom:10px; left:0; right:0; z-index:3;
+        text-align:center; color:#fff; font-size:12.5px; font-weight:600;
+        text-shadow:0 1px 3px rgba(0,0,0,.8);
+      }
+
+      .native-item{
+        position:relative; display:flex; gap:12px; align-items:center;
+        background:var(--panel); border:1.5px dashed var(--yellow); border-radius:10px;
+        padding:12px 14px 12px 12px; text-decoration:none; color:var(--ink); margin:16px 0;
+      }
+      .native-thumb{
+        flex:0 0 72px; width:72px; height:72px; border-radius:8px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:33px; color:#fff;
+      }
+      .native-item h3{ margin:0 0 3px; font-size:16px; line-height:1.3; }
+      .native-item p{ margin:0; font-size:13px; color:var(--muted); line-height:1.45; }
+      .native-badge{
+        display:inline-block; font-size:10px; font-weight:800; letter-spacing:.05em;
+        background:var(--yellow); color:#231600; border-radius:3px; padding:1px 6px; margin-bottom:4px;
+      }
+
+      /* ================= CONTENT ================= */
+      main{ max-width:760px; margin:0 auto; padding:10px 12px 30px; }
+      @media (min-width:900px){ main{ max-width:820px; } }
+
+      h1.page-title{
+        text-align:center; margin:14px 0 2px;
+        font-size:clamp(29px,7vw,48px); font-weight:900; line-height:1.12;
+      }
+      h1.page-title .r{ color:var(--red); }
+      h1.page-title .b{ color:var(--blue); }
+      .page-sub{ text-align:center; margin:0 0 6px; font-weight:600; color:var(--muted); font-size:15px; }
+      .site-stats{ text-align:center; font-size:13px; color:var(--muted); font-weight:600; margin-bottom:2px; }
+
+      .cats{
+        display:flex; gap:8px; overflow-x:auto; padding:10px 2px 4px;
+        scrollbar-width:none; -webkit-overflow-scrolling:touch;
+      }
+      .cats::-webkit-scrollbar{ display:none; }
+      .cat{
+        flex:0 0 auto; border:1.5px solid var(--line); background:var(--panel);
+        color:var(--ink); border-radius:999px; padding:9px 18px; min-height:40px;
+        font-family:inherit; font-weight:700; font-size:14.5px; cursor:pointer;
+      }
+      .cat.active{ background:var(--red); border-color:var(--red); color:#fff; }
+
+      .date-head{
+        display:flex; align-items:center; gap:10px; margin:26px 0 2px;
+      }
+      .date-head .d{
+        background:#111; color:#ffd21f; font-weight:800; font-size:14px;
+        padding:6px 14px; border-radius:999px; white-space:nowrap;
+      }
+      @media (prefers-color-scheme: dark){ .date-head .d{ background:#000; } }
+      .date-head .bar{ flex:1; height:3px; background:var(--yellow); border-radius:2px; }
+      .date-head .cnt{ font-size:12.5px; color:var(--muted); font-weight:700; white-space:nowrap; }
+
+      article.post{
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:16px 16px 12px; margin-top:12px;
+        box-shadow:0 2px 8px rgba(0,0,0,.05);
+      }
+      .post .thumb{
+        height:120px; border-radius:9px; margin:-4px -4px 12px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:52px; color:#fff;
+      }
+      .post-meta{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+      .chip{ font-size:11px; font-weight:800; letter-spacing:.03em; padding:3px 9px; border-radius:999px; color:#fff; }
+      .chip.news{ background:var(--blue); }
+      .chip.story{ background:#7b1fa2; }
+      .chip.fun{ background:#e65100; }
+      .chip.sport{ background:var(--green); }
+      .chip.tech{ background:#00695c; }
+      .chip.life{ background:#ad1457; }
+      .post-meta time{ font-size:12px; color:var(--muted); font-weight:600; }
+      article.post h3{ margin:0 0 7px; font-size:19px; line-height:1.35; font-weight:800; }
+      article.post h3 button{
+        background:none; border:none; padding:0; margin:0; min-height:0;
+        font:inherit; color:inherit; text-align:left; cursor:pointer;
+      }
+      article.post p{ margin:0 0 9px; font-size:15.5px; line-height:1.75; }
+      .read-full{
+        background:var(--blue); color:#fff; border:none; cursor:pointer;
+        font-family:inherit; font-weight:800; font-size:14.5px;
+        padding:10px 20px; border-radius:8px; min-height:42px; margin-top:2px;
+      }
+      .post-foot{ display:flex; gap:8px; border-top:1px dashed var(--line); margin-top:12px; padding-top:8px; }
+      .react{
+        flex:1; background:var(--bg); border:1px solid var(--line); border-radius:8px;
+        font-family:inherit; font-size:14px; font-weight:700; color:var(--ink);
+        padding:9px 4px; min-height:42px; cursor:pointer;
+      }
+      .react.liked{ background:#ffe9e7; border-color:var(--red); color:var(--red); }
+
+      .more-wrap{ text-align:center; margin-top:24px; }
+      .more-btn{
+        background:var(--red); color:#fff; border:none; cursor:pointer;
+        font-family:inherit; font-weight:900; font-size:17px;
+        padding:14px 30px; border-radius:999px; min-height:52px;
+        box-shadow:0 5px 0 #8f0f08;
+      }
+      .more-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #8f0f08; }
+      .more-btn:disabled{ opacity:.6; cursor:default; }
+      footer.site{ text-align:center; color:var(--muted); font-size:13px; padding:26px 12px 8px; line-height:1.7; }
+
+      /* ================= ARTICLE VIEW ================= */
+      #articleView{ display:none; }
+      .back-btn{
+        background:var(--panel); border:1.5px solid var(--line); color:var(--ink);
+        font-family:inherit; font-weight:800; font-size:15px; cursor:pointer;
+        padding:10px 18px; border-radius:999px; min-height:44px; margin:6px 0 12px;
+      }
+      .article-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:18px 16px 14px; box-shadow:0 2px 8px rgba(0,0,0,.05);
+      }
+      .article-card .thumb{
+        height:150px; border-radius:9px; margin:-4px -4px 14px;
+        display:flex; align-items:center; justify-content:center; font-size:64px; color:#fff;
+      }
+      .article-card h2{ margin:0 0 10px; font-size:23px; line-height:1.35; font-weight:900; }
+      .article-card p{ font-size:16.5px; line-height:1.85; margin:0 0 13px; }
+      .related h3{ font-size:18px; margin:22px 0 4px; font-weight:900; }
+      .related-item{
+        display:block; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+        padding:13px 14px; margin-top:10px; text-decoration:none; color:var(--ink); cursor:pointer;
+      }
+      .related-item b{ display:block; font-size:16px; line-height:1.4; margin-bottom:2px; }
+      .related-item span{ font-size:12.5px; color:var(--muted); font-weight:600; }
+    </style>
+    <style>
+      /* ================= PREMIUM POLISH ================= */
+      :root{
+        --gold:#c9a227;
+        --gold-soft:#e9cf7a;
+        --shadow-card:0 1px 2px rgba(26,18,7,.05), 0 10px 30px -12px rgba(26,18,7,.22);
+        --shadow-pop:0 2px 6px rgba(26,18,7,.08), 0 24px 48px -16px rgba(26,18,7,.35);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --shadow-card:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.6);
+          --shadow-pop:0 2px 6px rgba(0,0,0,.5), 0 24px 48px -16px rgba(0,0,0,.7);
+        }
+      }
+      html{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+      ::selection{ background:var(--gold-soft); color:#231600; }
+      :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:6px; }
+
+      /* Gold hairline under the sticky ad — premium chrome */
+      .top-ad{ border-bottom:2px solid var(--gold); }
+      .top-ad .creative, .bottom-ad .creative{ padding-left:104px; padding-right:44px; }
+
+      /* Masthead */
+      .masthead{
+        margin:10px 0 4px; padding:22px 16px 18px; text-align:center;
+        background:#14100a; border-radius:18px; box-shadow:var(--shadow-pop);
+        border:1px solid #2c2313;
+      }
+      .masthead .brand-mark{
+        display:inline-flex; align-items:center; gap:8px;
+        color:var(--gold-soft); font-size:12px; font-weight:800;
+        letter-spacing:.28em; text-transform:uppercase;
+      }
+      .masthead h1.page-title{ margin:8px 0 4px; color:#fdf6e3; font-size:clamp(32px,7.5vw,54px); letter-spacing:.01em; }
+      .masthead h1.page-title .r{ color:#ff5a4d; }
+      .masthead h1.page-title .b{ color:#6db3ff; }
+      .masthead .page-sub{ color:#cfc3a5; margin:0; }
+      .masthead .site-stats{ color:#9d8f6d; margin:10px 0 0; font-size:12.5px; letter-spacing:.02em; }
+      .masthead .rule{
+        width:64px; height:3px; margin:12px auto 0; border-radius:2px;
+        background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+
+      /* Cards & thumbs */
+      article.post{ border-radius:16px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .post .thumb, .article-card .thumb{ position:relative; box-shadow:inset 0 -30px 40px -20px rgba(0,0,0,.35); }
+      article.post h3 button:hover{ color:var(--blue); }
+      .read-full{ border-radius:999px; padding:10px 22px; box-shadow:0 4px 14px -4px rgba(11,94,215,.55); }
+      .read-full:active{ transform:translateY(1px); }
+      .react{ transition:background .15s ease, border-color .15s ease; }
+      .react:hover{ border-color:var(--gold); }
+
+      /* Category bar */
+      .cats{ position:sticky; top:78px; z-index:40; background:var(--bg); padding-top:12px; margin-top:2px; }
+      .cat{ box-shadow:var(--shadow-card); transition:transform .12s ease; }
+      .cat:active{ transform:scale(.97); }
+
+      /* Date headers */
+      .date-head .d{ background:#14100a; color:var(--gold-soft); letter-spacing:.02em; box-shadow:var(--shadow-card); }
+      .date-head .bar{ background:linear-gradient(90deg, var(--gold), transparent); }
+
+      /* Ads keep their loud promo look, with premium framing */
+      .ad-slot{ box-shadow:var(--shadow-card); }
+      .hero-ad .ad-slot, .ad-video .ad-slot, .popup{ box-shadow:var(--shadow-pop); }
+      .ad-tag{ background:rgba(10,8,4,.85); color:var(--gold-soft); border:1px solid rgba(233,207,122,.45); }
+
+      .article-card{ border-radius:16px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .related-item{ border-radius:12px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .back-btn{ box-shadow:var(--shadow-card); }
+      .more-btn{ letter-spacing:.01em; }
+      footer.site{ border-top:1px solid var(--line); margin-top:10px; }
+    </style>
+    <style>
+      /* ================= REACTIONS & STATS — original platform style =================
+         Every post shows its full engagement: overlapping reaction circles +
+         total, comments, shares and views — plus tappable reaction buttons
+         with live counts, exactly like a real social feed. */
+      .post-stats{
+        display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap;
+        border-top:1px dashed var(--line); margin-top:12px; padding-top:9px;
+        font-size:13px; color:var(--muted); font-weight:600;
+      }
+      .rsum{ display:inline-flex; align-items:center; }
+      .ric{
+        width:21px; height:21px; border-radius:50%; flex:0 0 auto;
+        display:inline-flex; align-items:center; justify-content:center;
+        font-size:12px; line-height:1; border:2px solid var(--panel);
+        box-shadow:0 1px 3px rgba(0,0,0,.28);
+      }
+      .rsum .ric{ margin-left:-7px; }
+      .rsum .ric:first-child{ margin-left:0; }
+      .ric-like{ background:linear-gradient(180deg,#2e9bff,#0b5ed7); }
+      .ric-love{ background:linear-gradient(180deg,#ff5f7e,#e62117); }
+      .ric-haha{ background:linear-gradient(180deg,#ffd94d,#f0a500); }
+      .ric-wow{ background:linear-gradient(180deg,#ffd94d,#ef8f00); }
+      .rtotal{ color:var(--ink); font-weight:800; font-size:13.5px; margin-left:7px; }
+      .sviews{ margin-left:auto; font-weight:700; white-space:nowrap; color:var(--ink); }
+      .post-foot{ gap:6px; border-top:none; margin-top:8px; padding-top:0; }
+      .react{
+        display:flex; align-items:center; justify-content:center; gap:6px;
+        border-radius:999px; font-size:13.5px; padding:8px 2px; min-height:44px;
+      }
+      .react .ric{ width:25px; height:25px; font-size:14.5px; border:none; box-shadow:0 1px 3px rgba(0,0,0,.22); }
+      .react .rcount{ font-weight:800; }
+      .react.active[data-react="like"]{ background:#e1efff; border-color:#0b5ed7; color:#0b5ed7; }
+      .react.active[data-react="love"]{ background:#ffe3ea; border-color:#e62117; color:#cf0f04; }
+      .react.active[data-react="haha"]{ background:#fff2c4; border-color:#cf9400; color:#7d5800; }
+      .react.active[data-react="wow"]{ background:#ffeccb; border-color:#dd7d00; color:#8a4d00; }
+      @keyframes rpop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.5) rotate(-8deg); } 100%{ transform:scale(1); } }
+      .react.active .ric{ animation:rpop .32s ease; }
+      @media (prefers-reduced-motion: reduce){ .react.active .ric{ animation:none; } }
+      @media (max-width:520px){
+        .post-foot{ flex-wrap:wrap; }
+        .react{ flex:1 1 44%; font-size:13px; }
+        .react .ric{ width:23px; height:23px; font-size:13.5px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ══════════ AD SLOT · POPUP / INTERSTITIAL (shows on page load) ══════════
+         For PopAds popunder code, paste it right before </body>. -->
+    <div class="overlay" id="interstitial" role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div class="popup">
+        <span class="ad-tag">Ad</span>
+        <button class="ad-close" id="interstitialClose" disabled aria-label="Close">✕</button>
+        <a class="creative c-red" href="#" onclick="return false" data-ad-slot="popup-interstitial">
+          <div class="big">🎉 90% OFF!<br />Mega Sale is LIVE</div>
+          <div class="small">Last chance today — grab it before stock runs out</div>
+          <span class="cta">Shop Now</span>
+        </a>
+        <div class="count-note" id="countNote">⏱ This ad will close automatically in 8 seconds</div>
+      </div>
+    </div>
+
+    <!-- ══════════ AD SLOT · STICKY TOP BANNER ══════════ -->
+    <div class="top-ad">
+      <div class="ad-slot" data-ad-slot="sticky-top">
+        <span class="ad-tag">Ad</span>
+        <a class="creative c-blue" href="#" onclick="return false">
+          <div class="big">📱 Double Data Bonus on Every Top-Up!</div>
+          <div class="small">Limited-time offer — for users worldwide</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <span>🔥 MEGA SALE — UP TO 90% OFF 🔥 FREE WORLDWIDE DELIVERY 🔥 CASHBACK OFFERS LIVE 🔥 BONUS ON EVERY GAME DOWNLOAD 🔥 ONLINE COURSES 70% OFF 🔥&nbsp;</span><span>🔥 MEGA SALE — UP TO 90% OFF 🔥 FREE WORLDWIDE DELIVERY 🔥 CASHBACK OFFERS LIVE 🔥 BONUS ON EVERY GAME DOWNLOAD 🔥 ONLINE COURSES 70% OFF 🔥&nbsp;</span>
+    </div>
+
+    <main>
+      <!-- ============ FEED VIEW ============ -->
+      <div id="feedView">
+        <div class="masthead">
+          <span class="brand-mark">👑 Ad Raja · Premium</span>
+          <h1 class="page-title">Ad <span class="r">Raja</span> <span class="b">Global</span></h1>
+          <p class="page-sub">Daily news, fun stories &amp; entertainment — loved by readers worldwide 🌍</p>
+          <div class="rule"></div>
+          <p class="site-stats" id="siteStats"></p>
+        </div>
+
+        <nav class="cats" aria-label="Categories">
+          <button class="cat active" data-filter="all">All</button>
+          <button class="cat" data-filter="news">News</button>
+          <button class="cat" data-filter="story">Stories</button>
+          <button class="cat" data-filter="fun">Fun</button>
+          <button class="cat" data-filter="sport">Sports</button>
+          <button class="cat" data-filter="tech">Tech</button>
+          <button class="cat" data-filter="life">Lifestyle</button>
+        </nav>
+
+        <!-- ══════════ AD SLOT · HERO BIG BANNER ══════════ -->
+        <section class="hero-ad" style="margin-top:12px">
+          <div class="ad-slot" data-ad-slot="hero">
+            <span class="ad-tag">Ad</span>
+            <button class="ad-close" data-close aria-label="Close">✕</button>
+            <a class="creative c-yellow" href="#" onclick="return false">
+              <div class="big">💰 Earn Money Online<br />From Anywhere!</div>
+              <div class="small">Start with just your phone — no investment needed</div>
+              <span class="cta">Get Started →</span>
+            </a>
+          </div>
+        </section>
+
+        <div id="feed"></div>
+
+        <div class="more-wrap">
+          <button class="more-btn" id="moreBtn">⬇ Load Older Posts</button>
+        </div>
+
+        <footer class="site">
+          👑 Ad Raja — The King of Ads<br />
+          Come back every day for fresh news, stories &amp; fun!
+        </footer>
+      </div>
+
+      <!-- ============ ARTICLE VIEW ============ -->
+      <div id="articleView">
+        <button class="back-btn" id="backBtn">⬅ Back to All Posts</button>
+
+        <!-- ══════════ AD SLOT · ARTICLE TOP BANNER ══════════ -->
+        <section class="ad-wide" style="margin-top:0">
+          <div class="ad-slot" data-ad-slot="article-top">
+            <span class="ad-tag">Ad</span>
+            <button class="ad-close" data-close aria-label="Close">✕</button>
+            <a class="creative c-purple" href="#" onclick="return false">
+              <div class="big">🎓 Online Courses — 70% OFF</div>
+              <div class="small">English, Freelancing, Design &amp; more</div>
+            </a>
+          </div>
+        </section>
+
+        <div class="article-card">
+          <div class="thumb" id="artThumb">📰</div>
+          <div class="post-meta"><span class="chip" id="artChip">News</span><time id="artDate"></time></div>
+          <h2 id="artTitle"></h2>
+          <div id="artBody"></div>
+          <div id="artStats"></div>
+          <div id="artReacts"></div>
+        </div>
+
+        <!-- ══════════ AD SLOT · ARTICLE BOTTOM BOX ══════════ -->
+        <section class="ad-box">
+          <div class="ad-slot" data-ad-slot="article-bottom">
+            <span class="ad-tag">Ad</span>
+            <button class="ad-close" data-close aria-label="Close">✕</button>
+            <a class="creative c-green" href="#" onclick="return false">
+              <div class="big">🎮 New Game Released!</div>
+              <div class="small">Download now &amp; get 500 free bonus coins</div>
+              <span class="cta">Play Now</span>
+            </a>
+          </div>
+        </section>
+
+        <div class="related">
+          <h3>Read Next 👇</h3>
+          <div id="relatedList"></div>
+        </div>
+
+        <!-- ══════════ AD SLOT · ARTICLE END WIDE BANNER ══════════ -->
+        <section class="ad-wide">
+          <div class="ad-slot" data-ad-slot="article-end">
+            <span class="ad-tag">Ad</span>
+            <button class="ad-close" data-close aria-label="Close">✕</button>
+            <a class="creative c-red" href="#" onclick="return false">
+              <div class="big">⚡ Flash Sale — Only 2 Hours Left!</div>
+              <div class="small">Half price on everything, free delivery included</div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ══════════ AD SLOT · FLOATING CORNER AD (desktop only) ══════════ -->
+    <div class="corner-ad ad-slot" data-ad-slot="corner">
+      <span class="ad-tag">Ad</span>
+      <button class="ad-close" data-close aria-label="Close">✕</button>
+      <a class="creative c-pink" href="#" onclick="return false">
+        <div class="big">🔥 Hot Deal!</div>
+        <div class="small">Smartwatch — now only $24.99</div>
+        <span class="cta">View Deal</span>
+      </a>
+    </div>
+
+    <!-- ══════════ AD SLOT · SECOND POPUP (once, after 30 seconds) ══════════ -->
+    <div class="overlay" id="popup2" hidden role="dialog" aria-modal="true" aria-label="Advertisement">
+      <div class="popup">
+        <span class="ad-tag">Ad</span>
+        <button class="ad-close" id="popup2Close" disabled aria-label="Close">✕</button>
+        <a class="creative c-blue" href="#" onclick="return false" data-ad-slot="popup-2">
+          <div class="big">🎁 A Surprise Gift<br />For You!</div>
+          <div class="small">Tap to reveal what you've won</div>
+          <span class="cta">Open Gift</span>
+        </a>
+        <div class="count-note" id="countNote2">⏱ This ad will close automatically in 15 seconds</div>
+      </div>
+    </div>
+
+    <!-- ══════════ AD SLOT · STICKY BOTTOM BANNER — always at the bottom ══════════ -->
+    <div class="bottom-ad">
+      <div class="ad-slot" data-ad-slot="sticky-bottom">
+        <span class="ad-tag">Ad</span>
+        <a class="creative c-orange" href="#" onclick="return false">
+          <div class="big">🚀 Speed Booster App — Make Your Phone Fly!</div>
+          <div class="small">Free download · 10M+ users worldwide</div>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================================================================
+         Post list — d = how many days ago it was published (0 = today)
+         ================================================================ */
+      var POSTS = [
+      /* ---------- Today ---------- */
+      { c:"news", d:0, tm:"9:15 AM", e:"🌧️", th:"c-blue", t:"Rain Since Morning — Commuters Face a Tough Start to the Day",
+        l:"It started before most people woke up. Steady rain across the city since early morning has slowed traffic to a crawl, and office-goers are struggling through flooded streets and long delays.",
+        b:"The weather office says the rain may continue into the afternoon, with the heaviest showers recorded around dawn. Waterlogging has been reported in several busy districts, and buses are running well behind schedule.\nOne taxi driver said, 'On rainy days every trip takes twice as long — and passengers blame us for the traffic.' Many people reached their offices late today.\nCity crews say drainage work is ongoing, and the water should recede quickly once the rain eases." },
+      { c:"fun", d:0, tm:"10:40 AM", e:"😂", th:"c-pink", t:"Student Falls Asleep in Class — His Answer Made Even the Teacher Laugh",
+        l:"Math class was in full swing when a strange sound came from the back bench — snoring. The teacher woke the student up and asked, 'Tell me, what is the difference between sleep and a dream?' The whole class burst out laughing at the reply.",
+        b:"Rubbing his eyes, the student said, 'Sir, sleep is what I do in your class — and a dream is what I see in it: that I passed the exam!' The teacher tried to stay serious, but ended up laughing with everyone else.\nThe story has spread across the whole school. Classmates say the boy may not be the most attentive student, but his quick wit is unbeatable.\nThe teacher did add one condition though — jokes are fine, but no more sleeping in class. From tomorrow, the back bench is off limits for him!" },
+      { c:"sport", d:0, tm:"12:20 PM", e:"🏏", th:"c-green", t:"Nine Runs Needed Off the Last Over — Then This Happened",
+        l:"The match looked lost. Nine runs needed off the final over, with just one wicket in hand. Half the crowd was already heading for the exits. But cricket is a game of glorious uncertainty — and today proved it again.",
+        b:"A boundary off the first ball. A single off the second. Another four off the third — scores level! Then a quick single off the fourth ball sent the whole stadium into celebration.\nAfter the match, the winning captain said, 'We never gave up. We believed until the very last ball.' The young batter who kept his cool under pressure was named player of the match.\nWith this win, the team moves to the top of the points table." },
+      { c:"tech", d:0, tm:"1:05 PM", e:"📱", th:"c-teal", t:"Phone Battery Draining Too Fast? You Might Be Making These Mistakes",
+        l:"You left home at 100% charge — and by lunchtime you are down to 20%. Almost everyone knows this frustration. But did you know that most of the time, our own habits are to blame for fast-draining batteries?",
+        b:"Mistake one: keeping screen brightness at maximum all the time. Mistake two: leaving location, Bluetooth and Wi-Fi switched on together when you are not using them. And the most common mistake of all: leaving the phone plugged in all night, which slowly wears the battery down.\nThe fixes are simple. Keep brightness on auto mode. Check in settings which apps use the most battery, and stop the ones you do not need from running in the background.\nAlso, try not to let the charge drop below 20%, and unplug at around 80–90%. Follow these rules and your battery will last much longer." },
+      { c:"life", d:0, tm:"3:30 PM", e:"🍛", th:"c-orange", t:"Crispy Onion Fritters for the Afternoon Snack — Street-Food Taste at Home",
+        l:"Afternoons call for something hot and crispy — and few snacks beat a plate of golden onion fritters. Skip the shop and make them at home: the ingredients are already in your kitchen, and they take barely thirty minutes.",
+        b:"Take one cup of lentil batter and mix in sliced onions, green chilies, grated ginger, turmeric, salt and a pinch of baking soda. Let the mixture rest for an hour — that is the secret to extra crispiness.\nHeat oil in a pan and drop in small spoonfuls of batter. Fry on medium heat until golden. Too high a flame burns the outside while the inside stays raw — a mistake many people make.\nServe hot with sliced onion, cucumber and a cup of tea — your afternoon is sorted!" },
+      { c:"news", d:0, tm:"4:10 PM", e:"🛒", th:"c-blue", t:"Vegetable Prices Drop at the Market — But Eggs Get More Expensive",
+        l:"Shoppers got mixed news at the market this week. With seasonal vegetables arriving in plenty, most prices have dropped noticeably. But eggs — an everyday essential — have gone up in price.",
+        b:"A vegetable seller at the central market said, 'When supply is good, prices come down on their own. Cabbage and cauliflower are everywhere right now.' Wholesalers say egg prices rose because production costs at farms have increased.\nOne shopper said, 'Cheaper vegetables are great, but eggs are something we buy every day. When that price goes up, the whole household budget feels it.'\nMarket monitoring teams say inspections are being carried out regularly to keep prices fair." },
+      { c:"story", d:0, tm:"6:00 PM", e:"🕯️", th:"c-purple", t:"The Boy Who Studied by Lantern Light",
+        l:"Our village had no electricity back then. When evening fell, darkness covered everything. In that darkness, young Kashem would open his books by the flickering light of a lantern. Everyone said the boy thought of nothing but studying.",
+        b:"Kashem's father was a day laborer, and there was not always money for books — most of his reading came from worn second-hand copies. On rainy nights water dripped through the roof, but he would simply move the lantern and keep reading.\nA few years later, the village school got a new teacher — and everyone was stunned to see it was Kashem himself. Now he teaches the children of his own village.\nKashem says, 'I did not stop just because the light was dim. When the will is strong enough, even darkness shows you the way.'" },
+      { c:"fun", d:0, tm:"7:25 PM", e:"🐐", th:"c-green", t:"A Goat Walks Into a Wedding — What Happened Next Had Everyone in Stitches",
+        l:"The wedding feast was in full swing when a goat wandered into the marquee out of nowhere — and headed straight for the groom's plate! Within seconds, the whole place was in uproar.",
+        b:"Two guests nearly slipped and fell trying to chase the goat out. In the end it was cornered and tied up safely. It turned out the goat belonged to a neighbor — it had chewed through its rope and followed the smell of food.\nThe groom's father laughed, 'We have one extra guest at today's wedding!' When the owner arrived to apologize, everyone insisted he sit down and eat with them.\nThe great goat incident is now the most retold story of the wedding in the whole neighborhood." },
+      { c:"sport", d:0, tm:"9:00 PM", e:"⚽", th:"c-blue", t:"Neighborhood Football Final: One Team Won the Match, Everyone Won the Day",
+        l:"As the evening call to prayer faded, two teams walked onto the field. Around a hundred spectators gathered — some with tea, some with roasted peanuts. It was the final of the neighborhood football tournament, and the excitement was real.",
+        b:"North Side scored in the first half. South Side equalized in the second. Both teams attacked in the last five minutes, but there were no more goals. North Side won the penalty shootout 4–3.\nThe best moment came after the final whistle — the losing players were the first to walk over, shake hands and hug the winners.\nThe elderly organizer said it best: 'Winning and losing is not the main thing. This gathering is what really matters.'" },
+      { c:"tech", d:0, tm:"10:15 PM", e:"💬", th:"c-teal", t:"Change This One WhatsApp Setting and Save Yourself a Lot of Trouble",
+        l:"Being added to groups by strangers, or finding your gallery stuffed with auto-downloaded photos and videos — almost everyone has faced these annoyances. One settings change can free you from most of them.",
+        b:"First, go to Settings, then Privacy, then Groups, and select 'My Contacts'. Strangers will no longer be able to add you to groups directly — they will have to ask first.\nSecond, in Settings under Storage and Data, turn off auto-download for photos and videos. You will save data and keep your gallery clean.\nThird, switch on two-step verification. It cuts the risk of your account being hacked dramatically. All three steps together take barely five minutes." },
+      /* ---------- Yesterday ---------- */
+      { c:"news", d:1, tm:"8:30 AM", e:"🚆", th:"c-teal", t:"Train Tickets Vanish in Minutes — Frustrated Passengers Speak Out",
+        l:"Holiday season means train tickets turn to gold. Once again, passengers are complaining that online tickets sell out within minutes of release — and even at station counters, long queues end in disappointment.",
+        b:"Railway officials say the problem is simple: far more passengers than seats. They advise booking as early as possible, and say monitoring has been stepped up to stop ticket scalping.\nOne passenger, traveling home with his family, said, 'I cannot get train tickets, and the bus costs twice as much.'\nThe railway has also announced plans to add extra coaches for the holiday rush." },
+      { c:"story", d:1, tm:"11:00 AM", e:"🌳", th:"c-green", t:"The Old Man Under the Great Oak Tree",
+        l:"Every morning he was there — old Mr. Hartley, sitting on his wooden stool beneath the great oak, a walking stick by his side and an old radio crackling next to him. Whenever anyone in the village had a problem, his shade was the first place they came.",
+        b:"Mr. Hartley is past ninety. He has seen a lot in his life — wars, floods, the arrival of electricity, the first paved road. In the afternoons, children would gather around to hear his stories.\nOne day a boy asked him, 'Sir, after living so long, what have you learned?' He smiled and said, 'I learned that being useful to people is the only real wealth. Money does not stay. People's love does.'\nHis stool still sits under the oak tree. Even though he rarely comes now, nobody in the village has ever moved it." },
+      { c:"fun", d:1, tm:"1:45 PM", e:"🍚", th:"c-orange", t:"Newlywed Tries to Cook Rice — His Mother-in-Law Did Not Know Whether to Laugh or Cry",
+        l:"Determined to help on his first visit, the new son-in-law marched into the kitchen and offered to cook the rice. Half an hour later the lid came off — and inside was not rice, but something closer to a white pudding!",
+        b:"It turned out he had used three times the water — 'so the rice would be soft,' he explained. His mother-in-law was stunned for a moment, then burst out laughing. 'Cooking can be learned,' she said. 'What matters is the willingness to help.'\nThat afternoon everyone ate the 'rice pudding' with fried eggs and lentils. The young man was embarrassed, but his honesty won over the whole family.\nThe story is now retold at every family gathering — and it still gets the biggest laugh." },
+      { c:"life", d:1, tm:"4:20 PM", e:"🌱", th:"c-green", t:"A Tiny Balcony Garden: Start With Just Three Plants",
+        l:"Living in a small city apartment but dreaming of a little green corner? You can start a balcony garden with just three pots. It costs very little, and the care is easy.",
+        b:"Begin with plants that are hard to kill — basil, mint and aloe vera. All three are useful too: basil and mint go into cooking and tea, and aloe vera is great for skin care.\nMake sure the pots have drainage holes; roots rot if water sits in the soil. Water a little every morning, and give the pots a few hours of sun each week.\nA month from now, stepping onto your balcony and seeing green leaves first thing in the morning will lift your mood all by itself. Growing the garden bigger after that is only a matter of time." },
+      { c:"sport", d:1, tm:"6:45 PM", e:"🏸", th:"c-purple", t:"Winter Evenings Mean Badminton on Every Street Corner",
+        l:"Winter evenings mean one thing in this neighborhood: badminton courts lit up on every corner. School and college students are regulars — and this year, office workers are joining in after work too. Games and laughter run until ten at night.",
+        b:"A local shopkeeper says his tea and snack sales double during these two winter months, thanks to players and spectators.\nResidents have just one request — keep the shouting down late at night, so people in nearby homes can sleep.\nThe organizers have announced a neighborhood championship at the end of the month. The winning pair gets a trophy — and a feast for everyone!" },
+      { c:"tech", d:1, tm:"8:10 PM", e:"🔐", th:"c-blue", t:"'You Have Won a Prize!' — If You Get This Message, Be Careful",
+        l:"A message lands on your phone: 'Congratulations! You have won $50,000. Click this link to claim your prize.' Clicking out of greed can cost you everything. Fraud gangs use exactly this trick to steal money and accounts every single day.",
+        b:"Remember — no real company hands out surprise prizes like this. A bank or payment service will never ask for your PIN, password or one-time code. If anyone asks, they are a scammer.\nIf you receive such a message, do not click the link — just delete it. And if a strange message comes from a friend's number, call and verify first; their account may have been hacked.\nStay alert yourself, and explain it to the older members of your family too. Awareness is the strongest protection." },
+      { c:"news", d:1, tm:"9:30 PM", e:"💡", th:"c-yellow", t:"Power Cuts Drop Sharply — Relief for Households and Students",
+        l:"Compared to the past few weeks, power cuts have fallen dramatically. Where electricity used to go three or four times a day, it now goes once or twice. Students and small business owners are feeling the relief most.",
+        b:"One exam student said, 'Before, the power would go right when I sat down to study at night. Now it is mostly normal — I can actually concentrate.' A tailor shop owner said steady power means he can finish orders on time again.\nThe power department credits lower demand and improved supply for the change, though they warn the situation could shift when the weather heats up.\nResidents hope this calm spell is here to stay." },
+      { c:"fun", d:1, tm:"10:50 PM", e:"🎤", th:"c-pink", t:"The Power Died and the Mic Went Silent — the Singer Kept Singing, and the Video Went Viral",
+        l:"A local singer was performing on the fair stage when the power suddenly cut out mid-song — lights off, mic dead. The crowd assumed the show was over. Instead, the singer kept going, unplugged and unafraid, and the audience joined in.",
+        b:"In the dark, hundreds of phone lights lit up across the crowd. Video of that moment is now everywhere on social media — millions of views and a flood of praise in the comments.\nThe singer said afterwards, 'A song belongs to the people. Mic or no mic — if the people are there, the song happens.'\nThe organizers say he will be invited back to the next fair — this time, with a generator on standby!" },
+      /* ---------- 2 days ago ---------- */
+      { c:"life", d:2, tm:"7:50 AM", e:"🏃", th:"c-orange", t:"Walk Just 30 Minutes a Day — Here Is What Changes in Your Body",
+        l:"No time for the gym, no money for membership? Doctors say it does not matter — just thirty minutes of walking a day can do a remarkable amount for your body. From weight control to better sleep, the list of benefits is long.",
+        b:"Studies show regular walking lowers the risk of heart disease, keeps blood sugar in check and strengthens bones. A morning walk in fresh air also keeps your mood bright all day.\nIf starting feels hard, walk fifteen minutes a day in the first week, then build up slowly. Bring a friend or family member along and the walk becomes a chat as well.\nOne comfortable pair of shoes and a little willpower — that is all you need. The road teaches the rest." },
+      { c:"news", d:2, tm:"9:20 AM", e:"🌾", th:"c-green", t:"Golden Fields and Smiling Farmers — This Year's Harvest Is a Good One",
+        l:"Everywhere you look, the fields are heavy with golden grain. Friendly weather and rain at just the right time have produced a harvest better than expected, and harvest season is in full swing across the countryside.",
+        b:"Farmer Abdul Malek said, 'Fertilizer and seed arrived on time, and the rain came when it was needed. The yield per acre is higher than last year.' His only worry is getting a fair price when it is time to sell.\nAgricultural officials say a good harvest should keep food prices stable in the coming months.\nThere is a festive mood in the villages now — fresh grain means traditional cakes and puddings being made in home after home." },
+      { c:"fun", d:2, tm:"12:10 PM", e:"📚", th:"c-purple", t:"Student Falls Asleep in the Exam Hall — His Excuse Cracked Everyone Up",
+        l:"The exam was underway. One student, writing away, rested his head on the desk — and drifted off without even noticing. When the invigilator woke him, what he said made the entire hall burst into laughter.",
+        b:"The student said, 'Sir, I was not sleeping — I was closing my eyes to remember the answers!' The teacher, holding back a laugh, replied, 'Then was the snoring part of the answer too?'\nHere is the twist: that same student scored surprisingly well in the exam. His friends now call him 'the sleeping topper.'\nThe teacher's advice, though, is serious: do not stay up all night before an exam — a good night's sleep is the smartest preparation." },
+      { c:"tech", d:2, tm:"3:00 PM", e:"📶", th:"c-blue", t:"7 Easy Tricks to Make Your Mobile Data Last Longer",
+        l:"Halfway through the month and your data is gone! Auto-playing videos, background app updates and high-quality streaming are the three biggest culprits. Here are the simple tricks to stretch your data further.",
+        b:"One: turn off video auto-play on social media and video apps. Two: keep mobile data off when you are on Wi-Fi at home or work. Three: set app updates to Wi-Fi only. Four: watching videos at 480p is good enough for most things and uses far less data.\nFive: keep Data Saver mode on. Six: compress photos before sending them in chat apps. Seven: set a monthly data limit — your phone will warn you before you cross it.\nBuild these habits and the same data package will suddenly last much longer." },
+      { c:"sport", d:2, tm:"6:30 PM", e:"🏏", th:"c-green", t:"An 11-Year-Old Scores a Century in School Cricket — Everyone Is Stunned",
+        l:"Boundary after boundary — an eleven-year-old has gone and scored a century! Hundreds of spectators gathered at the school tournament to watch a match nobody will forget soon.",
+        b:"103 runs off just 52 balls, with 14 fours and 3 sixes. His coach said, 'His timing is extraordinary. But the best thing is how calm he stays under pressure.'\nThe boy's father works as a rickshaw driver. After the match he hugged his son and said, 'I could not study much myself, but I never stood in the way of his dream.'\nThe school has announced it will now cover all his cricket expenses alongside his studies." },
+      { c:"story", d:2, tm:"8:00 PM", e:"✉️", th:"c-pink", t:"The Last Letter in the Postman's Bag",
+        l:"In the age of phones, letters have nearly vanished. But postman Sirajul Islam's bag held one letter that day — written to an address from thirty years ago, it had wandered for decades before finally arriving.",
+        b:"The letter was written by a mother to her son living abroad. The address had changed, so it never reached him. The mother passed away long ago. Sirajul searched hard and finally placed the letter in the hands of the son's family.\nReading it through tears, the son said, 'I saw my mother's handwriting one last time. This piece of paper is worth more to me than all my property.'\nSirajul says, 'I have done this job for forty years. Letters have become rare — but some letters never lose their weight.'" },
+      { c:"life", d:2, tm:"9:45 PM", e:"🍲", th:"c-orange", t:"Cold Mornings, Warm Kitchens: The Simple Comforts of Winter Food",
+        l:"On a foggy winter morning, few sights are as joyful as a steaming pot coming off the stove. And the hot, soft cakes and puddings made at this time of year are winter's greatest gift to the table.",
+        b:"Making them is easy, but there are tricks. Sift the flour well, use good-quality sweetener, and let the cakes rise fully in the steam before topping them with grated coconut — that is when they are at their best.\nYou can find them in city shops now, but nothing matches sitting in a village courtyard, eating one fresh and steaming as the morning mist lifts.\nBefore winter ends, take one trip to the countryside — even if it is just for the food." },
+      { c:"news", d:2, tm:"11:00 PM", e:"🏥", th:"c-red", t:"New Hospital Building Opens — Patients Finally Get Some Relief",
+        l:"After a long wait, the district hospital's new building is finally open. Emergency care, diagnostics and wards are now all under one roof — and patients have been arriving since opening day.",
+        b:"In the cramped old building, patients often had to receive treatment lying in corridors. The new building has nearly double the beds. Local resident Rahima Begum said, 'Before, even a small test meant traveling to the city. This will make a huge difference.'\nHospital authorities say more doctors and equipment will be added gradually.\nResidents hope the quality of care shines as brightly as the new building." },
+      /* ---------- 3 days ago ---------- */
+      { c:"fun", d:3, tm:"10:00 AM", e:"🎂", th:"c-pink", t:"Birthday Boy Refuses to Blow Out the Candles — What He Did Instead Had Everyone Crying With Laughter",
+        l:"It was little Arif's fifth birthday. The candles were lit, everyone sang — and then came the big moment. Instead of blowing, Arif pulled a stunt that had the whole family in tears of laughter.",
+        b:"One by one, he picked up each candle with his fingers and blew it out like switching off a lamp! His logic: 'If I blow normally, the smoke gets in my eyes!'\nThe video traveled from the family group chat to relatives everywhere. Everyone agrees — even the adults would never have thought of that.\nAfter cutting the cake, Arif announced that next year he will bake the cake himself. We shall see!" },
+      { c:"tech", d:3, tm:"1:15 PM", e:"📸", th:"c-purple", t:"5 Secret Tricks for Taking Great Photos on Any Phone",
+        l:"You do not need an expensive phone to take good photos — you just need to know the tricks. Follow these simple tips from professional photographers and your pictures will stand out.",
+        b:"One: wipe the lens with a soft cloth before shooting — the most ignored yet most effective tip of all. Two: turn on grid lines and use the rule of thirds to place your subject. Three: shoot in the soft light of morning or late afternoon instead of harsh midday sun.\nFour: walk closer instead of zooming in. Five: take four or five shots of the same scene, keep the best and delete the rest.\nRemember — a good photo is not about an expensive camera. It is about a good eye and a little patience." },
+      { c:"news", d:3, tm:"4:30 PM", e:"📖", th:"c-blue", t:"The Village Library Is Busier Than Ever — Founders Delighted",
+        l:"People say reading is dying in the age of the phone. This small village library is proving them wrong. Every afternoon it fills with school and college students — membership has now passed three hundred.",
+        b:"The library was started by retired teacher Nurul Islam with his own collection of books. Now villagers donate books regularly — stories, novels, history, even exam preparation guides are all on the shelves.\nRegular reader and college student Mim said, 'I can concentrate here. At home, the phone keeps pulling me away.'\nThe founders are now planning to expand the little reading room." },
+      { c:"sport", d:3, tm:"7:00 PM", e:"🏃", th:"c-teal", t:"62-Year-Old Beats the Young Runners to Win the Local Race",
+        l:"Outpacing runners half his age, 62-year-old Habib Rahman has won the local marathon event! His secret is simple: five kilometers every morning at dawn. The crowd erupted in applause as he crossed the finish line.",
+        b:"Habib said, 'Age is just a number. I have been running since I was forty, and illness rarely touches me.' His sons have now started running with him too.\nOrganizers presented him with a special honor. His message to the young people there: 'Spend one hour less on your phone and one hour more on the field — your life will change.'\nHis victory has become an inspiration for the whole area's youth." },
+      { c:"story", d:3, tm:"8:30 PM", e:"🚣", th:"c-blue", t:"The Ferryman and the Passenger Who Nearly Missed the Last Boat",
+        l:"It was the last ferry of the evening. Ferryman Karim was about to tie up his boat when a young man came running from far away — 'Uncle, please wait! My mother is ill at home, I have to reach tonight.'",
+        b:"The river current was strong by then, and clouds were gathering. Anyone else might have refused. But Karim turned the boat around and carried the young man across — a journey of an hour and a half. He did not even want to take the fare; the young man pressed it into his hand.\nTwo years later, Karim was struggling to arrange his own daughter's wedding. One day the same young man appeared — now working a good job in the city. Quietly, he paid for half the wedding.\nKarim still says, 'Kindness you set afloat on the river always returns to some shore.'" },
+      { c:"life", d:3, tm:"9:20 PM", e:"🧹", th:"c-yellow", t:"Tidy the Whole Home in Just One Hour — the Weekend Plan That Works",
+        l:"A messy home makes for a messy mind. But who has a whole day for cleaning? This one-hour plan will get the entire place sparkling — you just have to go step by step.",
+        b:"First 15 minutes: put everything back in its place — clear the floors and tables. Next 15 minutes: sweep and mop. Then 15 minutes on the kitchen and bathroom. Final 15 minutes: take out the trash and make the beds.\nWorking against a timer keeps you focused, and putting on some music makes it feel like less of a chore.\nSplit the work among the family and it takes even less time." },
+      { c:"fun", d:3, tm:"10:40 PM", e:"🐓", th:"c-red", t:"The Strangest Contest of the Year: Whose Rooster Crows the Loudest?",
+        l:"Whose rooster crows the loudest and most beautifully? The village held a truly unusual contest to find out! At five in the morning, twenty competitors gathered in the field — each with their rooster.",
+        b:"The judge was the oldest man in the village. One by one, the roosters performed. The winner was Kalam's red rooster — people say its crow woke up the next village too!\nThe prize was a sack of grain and a certificate for 'Best Rooster.' Even the losing owners went home smiling, promising to return next year.\nPeople came from surrounding villages just to watch the fun." },
+      /* ---------- 4 days ago ---------- */
+      { c:"news", d:4, tm:"9:00 AM", e:"🚍", th:"c-teal", t:"New Bus Route Finally Launches — Commuters Rejoice",
+        l:"After years of demands, buses are finally running on the new route. Services run every fifteen minutes from morning to night — and the excitement among passengers on day one was easy to see.",
+        b:"Local college teacher Mr. Farooq said, 'Before, I had to change vehicles twice to reach my office. Now one bus takes me straight there. It saves both time and money.'\nTransport authorities say the number of buses may increase further depending on passenger demand." },
+      { c:"fun", d:4, tm:"12:30 PM", e:"🎓", th:"c-purple", t:"Student's Answer in the Oral Exam Has the Whole Board in Splits",
+        l:"In the viva exam, the teacher asked, 'Tell me — what is the hardest job in the world?' Without thinking for even a second, the student gave an answer that had the entire board roaring with laughter.",
+        b:"His answer: 'Sir, getting out of bed in the morning the first time my mother calls me!' The teachers laughed so hard they said there was simply no way to cut marks for that.\nThe student later shared that he actually did very well in the viva. His secret, he says: confidence and a smile — that is the real preparation." },
+      { c:"life", d:4, tm:"3:15 PM", e:"💧", th:"c-blue", t:"Dry, Tight Skin in Winter? Home Care Is All You Need",
+        l:"Winter arrives and skin turns dry and flaky. But you do not need expensive creams — home care works just as well, as long as you make it a regular habit.",
+        b:"Apply coconut oil or moisturizer right after bathing, while the skin is still damp — the moisture stays locked in much longer. Avoid long showers in very hot water; it strips away the skin's natural oils.\nDrink at least one and a half to two liters of water a day. People drink less in winter because they feel less thirsty — and that is a major cause of dryness." },
+      { c:"sport", d:4, tm:"6:10 PM", e:"🏐", th:"c-orange", t:"Girls' Volleyball Team Storms Into the Semifinals",
+        l:"The talk of the district volleyball tournament this year is the girls' team. Three straight wins have taken them into the semifinals, and spectators are mesmerized by their serves and smashes.",
+        b:"The team captain said, 'We practice two hours every day after school. Our families objected at first — now they are proud of us.'\nThe coach says a strong performance at district level could open the door to national team trials. Younger girls in the area are now taking up the game, inspired by them." },
+      { c:"story", d:4, tm:"8:20 PM", e:"🐈", th:"c-pink", t:"How the Shop Cat Became Everyone's Favorite",
+        l:"In the corner of the grocery shop sleeps an orange cat named Mini. Shopkeeper Ratan says Mini arrived one rainy night — and never left.",
+        b:"Mini is part of the shop now. Customers shop, then play with Mini for a while. The children head straight for her the moment they walk in.\nRatan says, 'Since she came, the mice problem is gone — but more than that, she has brought life into this shop.'\nEvery day, a small bowl of milk waits for Mini by the shop entrance." },
+      { c:"tech", d:4, tm:"9:30 PM", e:"⌨️", th:"c-teal", t:"Want to Type Faster? Just 10 Minutes of Practice a Day",
+        l:"For jobs or studies, fast typing is now a major skill. Yet most people waste time typing with two fingers. Just ten minutes of daily practice can transform your speed.",
+        b:"Start by learning the home row position — ASDF for the left hand, JKL; for the right. In the first week, do not think about speed at all; just build the habit of pressing the right key with the right finger.\nThere are many free typing practice websites online. Ten minutes every morning for a month and your speed can more than double.\nDo not keep going back to fix mistakes — push forward; accuracy comes on its own." },
+      { c:"news", d:4, tm:"10:55 PM", e:"🌉", th:"c-blue", t:"Old Bridge Renovation Begins — Travelers Asked to Use Alternate Routes",
+        l:"Renovation work has begun on the old bridge. Heavy vehicles will not be able to cross for the next two months. It means some inconvenience, but residents are relieved — concerns about the bridge had been growing for years.",
+        b:"Engineers say that once the work is done, the bridge's load capacity will be far greater than before. A temporary path beside it has been kept open for small vehicles and pedestrians.\nLocal traders say the short-term pain is worth the long-term gain. Authorities are trying to finish ahead of schedule." },
+      /* ---------- 5 days ago ---------- */
+      { c:"life", d:5, tm:"8:10 AM", e:"☕", th:"c-orange", t:"Tea on an Empty Stomach — Is It Actually Okay? Experts Weigh In",
+        l:"A cup of tea first thing in the morning — that is how many people start their day. But there is plenty of debate about drinking tea on an empty stomach. Here is what the experts say.",
+        b:"According to nutritionists, strong tea on an empty stomach can increase acidity, and some people get heartburn or gas. Instead, drink a glass of water when you wake up, eat something light, and then have your tea.\nAn occasional cup does no great harm — the problem is making it a daily habit. Adding ginger or cardamom to your tea also helps digestion.\nThe bottom line: listen to your body. If it makes you uncomfortable, change the habit." },
+      { c:"fun", d:5, tm:"1:00 PM", e:"🧮", th:"c-yellow", t:"The Case of the Missing Ten Dollars — Even the Customers Ended Up Laughing",
+        l:"The shop was crowded. Balancing his accounts, the shopkeeper found ten dollars missing. Calculator, ledger — he searched everything, and it just would not add up. When the real reason came out, the whole shop erupted in laughter.",
+        b:"The ten-dollar note was stuck right under the calculator itself! Laughing at himself, the shopkeeper said, 'I put the money under the machine and searched the entire shop for it!'\nOne customer said, 'Happens to everyone — like looking for your glasses while they are on your head.'\nIt was a small moment, but it put a smile on every face in that tired midday crowd." },
+      { c:"sport", d:5, tm:"4:40 PM", e:"🏏", th:"c-green", t:"A Debut to Remember: Young Batter Storms the T20 Stage",
+        l:"Debut innings like this are rare. 64 runs off just 28 balls — a storm of fours and sixes that won the young batter the hearts of the crowd.",
+        b:"The most impressive part of his innings was the fearlessness. A senior teammate said, 'I saw no pressure in his eyes. It was like he was playing in the neighborhood field.'\nExperts say that if he can stay consistent, this youngster could become a real asset for the team — but they also urge everyone to give him time rather than judge him on one match." },
+      { c:"news", d:5, tm:"6:20 PM", e:"🎓", th:"c-blue", t:"Final Exam Prep: Last-Minute Advice From Experienced Teachers",
+        l:"Exams are knocking at the door. Experienced teachers advise focusing on revision now rather than starting anything new — and paying attention to sleep and food as well.",
+        b:"A head teacher said, 'In the final week, students panic and try to study more, and end up confusing everything. Reviewing old material, taking model tests and practicing writing against the clock — these three things help far more.'\nTo parents, the advice is: stand beside your children instead of pressuring them, and send them to bed early the night before the exam.\nEveryone wishes the students the very best." },
+      { c:"story", d:5, tm:"8:45 PM", e:"🪔", th:"c-purple", t:"From Grandmother's Story Bag: The Clever Fox's Final Lesson",
+        l:"Once there was a very clever fox. The whole forest talked about his cunning. But one day, his own cleverness became his downfall — this is the tale grandmother used to tell, and it still stays with me.",
+        b:"Every day the fox stole cucumbers from a farmer's garden. So the farmer set a trap — a big pumpkin smeared with honey in the middle of the garden. Greedy, the fox pushed his head into the pumpkin and got stuck!\nAfter struggling free, the fox said, 'Cleverness is good — but even cleverness loses to greed.' From that day he never stole again, living on fallen fruit by the forest's edge.\nGrandmother would end the story saying, 'Cunning does not fill your stomach, child. Peace lives on the honest path.'" },
+      { c:"tech", d:5, tm:"10:05 PM", e:"💻", th:"c-teal", t:"Old Laptop Running Slow? Try These Fixes Before Buying a New One",
+        l:"Five minutes to boot up, two more to open the browser — a familiar pain for many. But before buying a new laptop, a few simple steps can make the old one feel fast again.",
+        b:"First, check your startup programs — unnecessary software launching at boot slows everything down. Second, replacing a hard disk with an SSD gives even an old laptop new-machine speed; it is the single most effective upgrade.\nThird, add more RAM if you can. Fourth, do not pile mountains of files on the desktop.\nAll of this costs less than a tenth of a new laptop." },
+      /* ---------- 6 days ago ---------- */
+      { c:"news", d:6, tm:"9:40 AM", e:"🐟", th:"c-teal", t:"Fresh Fish Supply Up, Prices Down at the Market",
+        l:"The market is full of fresh fish this week, and prices have eased compared to last week. Shoppers are delighted to take home the season's favorite catch.",
+        b:"Wholesalers say a good catch in the rivers has boosted supply. Large fish are still pricey, but small and medium sizes are selling at friendlier prices.\nOne buyer said, 'Whatever the price, you have to eat it at least once in the season. I bought two this time.'\nFisheries officials expect the good supply to continue for a while." },
+      { c:"fun", d:6, tm:"12:50 PM", e:"🚲", th:"c-green", t:"Dad Falls While Teaching His Daughter to Ride a Bike — the Video Is Everywhere",
+        l:"A father was teaching his daughter to ride a bicycle. She learned just fine — but when he tried to show her how it is done, down he went! The video has spread far beyond the family.",
+        b:"In the video, the father lets go of the bike saying, 'See, this is how you ride' — and mid-sentence, loses his balance and tumbles onto the grass. His daughter stops the bike and runs over, laughing.\nThe father said later, 'I lost my pride in front of my daughter, but this laughter is the real treasure. When she grows up, we will watch this and laugh again.'\nMany viewers say the video brought back their own childhood memories." },
+      { c:"life", d:6, tm:"3:30 PM", e:"🥗", th:"c-pink", t:"Why Do You Feel Sleepy After a Big Lunch? The Simple Fix",
+        l:"Eat a heavy lunch and your eyelids start drooping. At the office or in class, this sleepiness lands many people in trouble. Understand the cause, and the solution is easy.",
+        b:"Experts say eating a lot at once makes the body spend extra energy on digestion, and carb-heavy foods like rice and bread increase drowsiness.\nThe fix: eat moderately at lunch instead of stuffing yourself. Walk for five to ten minutes after eating. If possible, take a short fifteen-to-twenty-minute power nap — your afternoon will feel fresh.\nThese habits work far better than fighting sleep with strong tea or coffee." },
+      { c:"sport", d:6, tm:"7:15 PM", e:"🥋", th:"c-red", t:"Karate Classes Are Building Confidence in Village Girls",
+        l:"Every afternoon they line up on the school field — punches, kicks, kata. The girls learning karate in this village carry a new confidence in their eyes.",
+        b:"Their instructor said, 'We started with just five students — now there are forty. The girls are not only learning self-defense; they are learning discipline and patience.'\nParents are encouraging them now. One mother said, 'My daughter is no longer afraid to walk to school alone. That courage is what I wanted.'\nThe team has already won two medals at district competitions." },
+      { c:"story", d:6, tm:"8:50 PM", e:"🌙", th:"c-purple", t:"Grandfather's Courtyard on a Moonlit Night",
+        l:"On full-moon nights, everyone would spread a mat in grandfather's courtyard. A huge moon overhead, fireflies all around. Grandfather would begin the stories of his youth — crossing rivers, going to fairs, a friend long lost.",
+        b:"On those nights, time seemed to stop. We listened with our mouths open. Between stories, grandmother would bring puffed rice and coconut. Fireflies, crickets and tales — that was our entertainment.\nNow I sit in a city apartment and watch the moon through a window. No courtyard, no mat, no grandfather. But every full moon, it feels like somewhere, a story is beginning again.\nSome memories never grow old — they only move further away." },
+      { c:"tech", d:6, tm:"10:20 PM", e:"🎧", th:"c-blue", t:"Buying Earbuds? Check These 4 Things First",
+        l:"The market is flooded with earbuds — from five dollars to a hundred. Confused about which to buy? Check these four things and the decision becomes easy.",
+        b:"One: battery life — check the total hours including the case. Two: fit — do they sit securely, even when you run? Three: call quality — how well do they cut outside noise? Four: warranty — cheap unknown brands rarely offer one.\nA higher price does not always mean better. Choose according to your own use — mostly music, or mostly calls?" },
+      /* ---------- 8 days ago ---------- */
+      { c:"news", d:8, tm:"9:10 AM", e:"🏫", th:"c-blue", t:"New School Building Opens — Students Overjoyed",
+        l:"After a long wait, the school's new four-story building has been inaugurated. New classrooms, a science lab and a library have the students thrilled.",
+        b:"The head teacher said classes previously ran in two shifts in a single room. Now everyone can study together. Parents are happy too — the learning environment has been transformed.\nStudents performed songs and recitations at the opening ceremony." },
+      { c:"fun", d:8, tm:"1:20 PM", e:"🍌", th:"c-yellow", t:"Boy Shares His Banana With a Monkey at the Zoo — the Sweetest Video You Will See Today",
+        l:"A little boy stood in front of the monkey enclosure at the zoo, eating a banana. The monkey reached out and looked at him in such a way that the boy simply handed over his banana!",
+        b:"His father, standing nearby, caught the moment on video. In it, the monkey leaps with joy at receiving the banana — and the boy claps along.\nViewers keep writing the same thing: that is a child's heart — his happiness is in sharing." },
+      { c:"life", d:8, tm:"4:00 PM", e:"💰", th:"c-green", t:"Sort Your Salary on Day One: the Simple Savings Formula",
+        l:"Payday comes, the money vanishes, and by month's end your pockets are empty. The way out of this cycle is to divide your income the day it arrives. The old three-part formula works as well as ever.",
+        b:"The rule is simple: 50% of your income for essentials — rent, food, bills; 30% for the things you enjoy; and 20% for savings. Move the savings portion into a separate account on payday itself — money you cannot see is money you do not spend.\nStart small. Saving even a modest amount monthly adds up to a real safety net by year's end — and in an emergency, that is what you will rely on." },
+      { c:"sport", d:8, tm:"6:50 PM", e:"🏊", th:"c-teal", t:"Swimming Lessons Are Booming — Instructors Busier Than Ever",
+        l:"As the heat rises, everyone wants to learn to swim. City pools are packed, and lessons are running at village ponds too. Parents say swimming is not just a sport — it is a life-saving skill.",
+        b:"Instructor Rana said, 'Every year, many children drown. Knowing how to swim prevents most of these tragedies.' In his experience, ten to twelve days of practice is enough to learn the basics.\nParticipation by girls has risen notably this year — something everyone is happy to see." },
+      { c:"story", d:8, tm:"8:30 PM", e:"🛤️", th:"c-purple", t:"The Little Tea Stall by the Railway Station",
+        l:"A tiny tin stall beside the station. Abdul has been making tea in the same spot for forty years. Train passengers, porters, students — he knows them all, many by name.",
+        b:"More than tea, what sells at Abdul's stall is stories. Someone is traveling to the city for a job interview; someone is returning from a daughter's wedding. Abdul listens to everyone and offers his advice.\nOne day a young man arrived and said, 'Uncle, ten years ago I drank tea at your stall on my exam day, and you said I would pass. Today I have brought my appointment letter — the first sweet is for you.'\nAbdul's eyes filled up that day. The stall is small, but its store of memories is enormous." },
+      { c:"tech", d:8, tm:"10:00 PM", e:"🌐", th:"c-blue", t:"Home Wi-Fi Slow? Your Router Might Just Be in the Wrong Place",
+        l:"Expensive internet package, yet the speed is poor? The problem may not be the package — it may be where you have put the router. In the wrong spot, the signal drops by half.",
+        b:"Place the router near the center of your home, at least three to four feet off the floor. Do not put it next to a TV, fridge or microwave — they interfere with the signal. Tucking it into a corner behind walls weakens it too.\nRestarting the router now and then also brings speed back. And keep the password strong — if half the street is on your Wi-Fi, of course it will be slow!" },
+      /* ---------- 10 days ago ---------- */
+      { c:"news", d:10, tm:"8:45 AM", e:"🚰", th:"c-teal", t:"New Water Pumps Bring Clean Water — and Relief — to the Neighborhood",
+        l:"The long struggle for clean water is finally ending in this area. Work has begun on new deep water pumps — within a month, clean water will flow.",
+        b:"Local women say that until now they had to fetch water from a distant pond or a neighbor's well. In the summer heat, that hardship doubled.\nA local representative said two more pump points are planned. The water will be tested before supply begins." },
+      { c:"fun", d:10, tm:"12:40 PM", e:"🎁", th:"c-pink", t:"A Box Inside a Box Inside a Box — the Birthday Gift Prank That Ended in Laughter",
+        l:"Riya received a huge box for her birthday. Inside it was another box, and inside that, another! After opening seven boxes, what finally came out had everyone rolling with laughter.",
+        b:"In the smallest box was a note: 'Your real gift is your smile — which is now on everyone's face!' Beside it sat a small chocolate.\nRiya pouted for a moment, then laughed herself. Her friends said money gifts are common — but who else builds a memory like this?\nAnd yes — the friends did hand over a real gift afterwards. The laughter was a bonus." },
+      { c:"sport", d:10, tm:"5:10 PM", e:"⚽", th:"c-green", t:"Seven Goals on a Rain-Soaked Pitch — a Muddy Football Classic",
+        l:"The rain would not stop, but neither would the crowd. On the mud-covered field, the two teams scored seven goals between them! The home side won 4–3 in the end.",
+        b:"The ball sticking in the mud, players slipping and sliding — the match was equal parts comedy and thrill. The hat-trick hero said afterwards, 'Scoring on a pitch like this is a special kind of fun.'\nMany spectators got soaked despite their umbrellas — but nobody had a single regret." },
+      { c:"life", d:10, tm:"7:30 PM", e:"📚", th:"c-purple", t:"Reading a Book Before Bed Can Transform Your Sleep",
+        l:"Scrolling on the phone until the moment you fall asleep is almost everyone's habit now. But researchers say reading a book for the last half hour helps you fall asleep faster — and sleep deeper.",
+        b:"The reason is simple: phone light keeps the brain alert, while reading calms the mind. Any book you enjoy — stories, poems, biographies — just fifteen to twenty pages and your eyes grow heavy.\nTry it tonight. Leave the phone in another room and take a book to bed. You will feel the difference in the morning." },
+      { c:"story", d:10, tm:"9:15 PM", e:"🐦", th:"c-orange", t:"How the Injured Little Bird Found Its Way Back",
+        l:"A tiny bird lay in the courtyard — a broken wing. The little girl of the house, Tanisha, lifted it into a cage. Day after day she fed it and cared for it.",
+        b:"Three weeks later, the bird could fly again. Tanisha opened the cage — and away it went into the sky. The girl's eyes were wet, but her face was smiling.\nAnd here is the wonder: every morning, the bird still comes to the courtyard. It eats from Tanisha's hand, then flies off again. Love, it seems, is like that — it does not hold on, yet it always returns." },
+      /* ---------- 13 days ago ---------- */
+      { c:"tech", d:13, tm:"10:20 AM", e:"📷", th:"c-purple", t:"Save Your Old Family Photos — With Just Your Phone",
+        l:"In the cupboard sit your parents' wedding photos and childhood albums — their colors fading with time. With a phone, you can preserve them digitally, easily.",
+        b:"Place the photo flat in good light and capture it with a scanner app. Shooting directly with the camera leaves reflections — a scanner app fixes that automatically.\nBack the scans up to the cloud, and you can share them with the whole family. Even if the paper photos are lost one day, the memories stay forever." },
+      { c:"news", d:13, tm:"1:00 PM", e:"🛣️", th:"c-blue", t:"The Dirt Road Is Finally Being Paved — Village Life Will Change",
+        l:"Mud in the rains, dust in the dry season — that was the village road's familiar story. Now the paving work has begun. From schoolchildren to farmers, everyone is delighted.",
+        b:"Farmer Joynal said, 'In the rainy season I could not get my crops to market — they would spoil. With a proper road, a van can come right to us.'\nThe work will take a few months. The contractor aims to finish the main stretch before the rains arrive." },
+      { c:"fun", d:13, tm:"4:15 PM", e:"🪁", th:"c-red", t:"Kite Festival Paints the Sky — a Celebration for Young and Old",
+        l:"Hundreds of kites filled the afternoon sky, and the field was packed with people. This year's annual kite festival drew participants from five surrounding villages.",
+        b:"The biggest kite was twelve feet long — it took four people to fly it! The children's kite-cutting battles drew cheers loud enough to hurt your ears.\nOrganizers say that in the age of the phone, an open-field festival like this pulls children outdoors — and that is the biggest win of all." },
+      { c:"sport", d:13, tm:"6:40 PM", e:"🏏", th:"c-green", t:"Women's Cricket Team Keeps Winning — a Whole Community Proud",
+        l:"Four straight wins have taken the local team into the final of the regional women's cricket tournament. The players are dominating with both bat and ball.",
+        b:"The team's all-rounder alone has taken nine wickets and scored over 150 runs. She said, 'My family's support is my strength. I want to prove that girls can do anything.'\nSpecial buses have been arranged so the whole community can travel to watch the final." },
+      { c:"life", d:13, tm:"8:55 PM", e:"🍯", th:"c-yellow", t:"How to Spot Pure Honey — Never Get Cheated Again",
+        l:"Fake honey floods the market. It looks identical, but there are a few simple tests to tell the real thing — learn them and you will not be fooled.",
+        b:"Drop a spoon of honey into a glass of water. Pure honey takes time to dissolve and settles at the bottom; adulterated honey mixes in quickly. Another test: rub it between your fingers — pure honey does not absorb into the skin easily and stays sticky.\nThe most reliable method of all is buying from a trusted source. And if the price seems unbelievably low, be suspicious." },
+      /* ---------- 17 days ago ---------- */
+      { c:"story", d:17, tm:"9:30 AM", e:"🎣", th:"c-teal", t:"The Fisherman and the Golden Fish — a Tale of Greed and Wisdom",
+        l:"Poor fisherman Rahim went to the river and pulled up a strange, shimmering fish in his net. The villagers said it was a golden fish — sell it, and he would have a king's fortune!",
+        b:"Rahim set off to sell it, then stopped. Looking into the fish's eyes, he thought — can a life be measured in money? He released it back into the river.\nAnd then the strange thing happened: from that day on, his net brought up twice as many fish as before. The elders said, 'Nature rewards honesty herself.'" },
+      { c:"news", d:17, tm:"12:20 PM", e:"💉", th:"c-red", t:"Vaccination Drive Draws Big Crowds — Parents Leave Satisfied",
+        l:"The children's vaccination program at the health center drew parents from early morning. Thanks to smooth organization, everyone was vaccinated on time.",
+        b:"Health workers say awareness has grown — this time, mothers came even from remote areas. Alongside vaccination, parents received advice on child nutrition.\nOne mother said, 'I used to have misconceptions about vaccines. Now I understand — this is my child's protection.'" },
+      { c:"fun", d:17, tm:"3:50 PM", e:"📢", th:"c-orange", t:"Announcer Mixes Up the Names at the Fair — the Crowd Cannot Stop Laughing",
+        l:"It was the prize ceremony at the fair. The announcer read out a name — but instead of the winner, he announced the chief guest's name, and backwards at that! Stage and audience alike dissolved into laughter.",
+        b:"The announcer laughed at himself too. He corrected the announcement, but the audience could not stop giggling. The chief guest himself stepped forward and said, 'This is the best entertainment of the day!'\nThe moment will live in the fair's memories for a long time." },
+      { c:"tech", d:17, tm:"7:10 PM", e:"⌚", th:"c-blue", t:"Is a Smartwatch Actually Useful? One Month of Real Experience",
+        l:"It sits on your wrist, but it does far more than tell time — phone notifications, heart rate, sleep tracking, even counting your steps. Here is what I learned after a month with a smartwatch.",
+        b:"The most useful features were the walking reminders and sleep tracking. Seeing exactly how much you walk each day makes you want to walk more. Checking calls on the watch without pulling out your phone is genuinely convenient.\nThe downsides: charging is a chore, and not every feature matters to everyone. But for anyone serious about fitness, a smartwatch is truly useful." },
+      { c:"life", d:17, tm:"9:40 PM", e:"🌶️", th:"c-red", t:"Why Does Spicy Food Make You Sweat? And the Best Way to Cool the Burn",
+        l:"One bite of a hot chili and you are drenched in sweat! Spiciness is not actually a taste — it is a kind of pain signal. The capsaicin in chilies tricks your brain.",
+        b:"The brain thinks the body is burning, so it sweats to cool down — that is where the sweat comes from. Water does not help; it just spreads the heat around. The best remedy is milk or yogurt — the casein in them washes the capsaicin away.\nBread and rice help too. So next time the heat hits, reach for the milk, not the water." },
+      /* ---------- 22 days ago ---------- */
+      { c:"sport", d:22, tm:"10:10 AM", e:"🏸", th:"c-purple", t:"Ninth-Grader Fights Back From Two Games Down to Win the Badminton Title",
+        l:"Down two games in the final, Nusrat refused to give in — and stormed back to take the inter-school badminton championship. Her fighting spirit won everyone over.",
+        b:"In the third game she trailed 15–19 at one point. From there she took point after point to snatch the victory. Her coach said, 'This never-give-up mentality will take her far.'\nHer school honored her with a reception. Nusrat's target now is the regional level." },
+      { c:"news", d:22, tm:"1:30 PM", e:"📦", th:"c-orange", t:"Shopping Online? Officials Warn Buyers About Too-Good-To-Be-True Deals",
+        l:"Ads offering products at impossibly low prices, advance payments taken, then the seller vanishes — many buyers are falling into this online fraud trap. Authorities are urging shoppers to stay alert.",
+        b:"The advice: never send advance payment to an unfamiliar page — choose cash on delivery. Check the page's old posts, reviews and followers. If the price is far below market rate, be suspicious.\nVictims are also urged to report the fraud immediately, with evidence." },
+      { c:"story", d:22, tm:"4:00 PM", e:"🧶", th:"c-pink", t:"The Sweater Grandmother Knitted",
+        l:"Every winter, grandmother knitted one sweater. Sometimes red, sometimes green. We outgrew the sweaters as we grew — but grandmother's care never grew smaller.",
+        b:"Grandmother is gone now. In a corner of the cupboard sits the last sweater she made — it does not fit anymore, yet I cannot throw it away. Every winter I take it out once. The smell of the wool brings her back.\nSome things cannot be measured in money. That sweater is not winter clothing to me — it is one person's love, knitted stitch by stitch." },
+      { c:"fun", d:22, tm:"6:30 PM", e:"🚌", th:"c-teal", t:"Passenger Sleeps Past His Stop — and the Conductor's Kindness Stole the Show",
+        l:"Rakib fell asleep on the bus home from work. He opened his eyes to find the bus at the depot! The conductor laughed, 'Brother, thanks to you our route got longer today.'",
+        b:"The good part: the conductor personally put him on another bus heading toward his home — and refused to take the fare. Rakib said, 'I was embarrassed, yes, but that kindness touched my heart.'\nHis friends now call him 'Last Stop Rakib.'" },
+      { c:"tech", d:22, tm:"9:00 PM", e:"🔋", th:"c-green", t:"Power Bank Buying Guide: Bigger Numbers Do Not Always Mean Better",
+        l:"The box says 20,000 mAh — but your phone only charges three times! Where does the math go wrong? Find out before you buy.",
+        b:"In reality, only 60–70% of a power bank's stated capacity is usable; the rest is lost in conversion. So a 10,000 mAh power bank fully charges a typical phone about twice.\nWhen buying, look at weight, charging speed and brand reliability. Suspiciously cheap power banks carry a swelling battery risk — be careful." },
+      /* ---------- 28 days ago ---------- */
+      { c:"life", d:28, tm:"8:20 AM", e:"🥒", th:"c-green", t:"A Rooftop Full of Vegetables: Tomatoes and Chilies in the Middle of the City",
+        l:"Worried about adulterated market vegetables? Many city families now grow their own on the roof. In pots and drums — tomatoes, chilies, gourds — and the harvest is genuinely good.",
+        b:"Rooftop gardener Sabina said, 'I started as a hobby. Now two or three days of vegetables a week come from my own roof. Homegrown tastes completely different.'\nTo start, use large pots with tomatoes and chilies — they need little care and fruit quickly. Kitchen scraps make excellent organic compost." },
+      { c:"news", d:28, tm:"12:00 PM", e:"🎪", th:"c-orange", t:"Week-Long Village Fair in Full Swing — Visitors Pour In From Miles Around",
+        l:"Ferris wheels, sweet shops, clay toys and folk music sessions — the traditional village fair is in full flow. Thousands arrive every day from the surrounding areas.",
+        b:"A special attraction this year is the handicraft stalls — quilts and bamboo goods made by local women are selling well.\nOrganizers say the fair will run four more days, with special attention to safety and cleanliness." },
+      { c:"fun", d:28, tm:"3:40 PM", e:"📺", th:"c-blue", t:"Grandma Wins the Family Bet by Reciting TV Drama Dialogues From Memory",
+        l:"The family bet was on: who can recite the most dialogues from the hit TV drama? The winner — 70-year-old grandma! She delivered ten dialogues in a single breath and left everyone stunned.",
+        b:"Grandma's secret is simple — she watches the show with her granddaughter every afternoon, and the lines have stuck in her memory. The granddaughter says, 'Grandma is a bigger fan than any of us now!'\nThe prize was ice cream — which grandma shared with the whole family." },
+      { c:"sport", d:28, tm:"7:20 PM", e:"🏃‍♀️", th:"c-pink", t:"Girls' Football Team Formed — and They Win Their Very First Match",
+        l:"For the first time in the area, a girls' football team has been formed. And in their debut match, they won 2–0! The crowd's enthusiasm was something to see.",
+        b:"The youngest player on the team is only thirteen. The captain said, 'We want to prove football is not just a boys' game.'\nA local club has gifted the team jerseys and balls. Their next target: the inter-district tournament." },
+      { c:"story", d:28, tm:"9:10 PM", e:"🕊️", th:"c-purple", t:"Why Does the Pigeon Come to the Same Window Every Day?",
+        l:"Every morning at exactly seven, the pigeon lands on the kitchen window. Householder Rehana Begum gives it a handful of grain. This routine has run for two years — unbroken, even through storms.",
+        b:"Rehana says that after her husband passed away, this pigeon became her morning companion. 'When it comes, I feel like someone is waiting for me.'\nNeighbors say the pigeon comes only to that window — it sits nowhere else. Perhaps animals recognize love too." },
+      /* ---------- 35 days ago ---------- */
+      { c:"news", d:35, tm:"9:00 AM", e:"🌧️", th:"c-blue", t:"River Rising After Two Days of Heavy Rain — Riverside Families on Alert",
+        l:"Two days of continuous rain have pushed the river close to danger level. Families along the banks are moving their belongings to higher ground.",
+        b:"The water development board says the situation should normalize once the rain eases. Even so, the local administration has urged everyone to stay alert, and shelters have been kept ready." },
+      { c:"fun", d:35, tm:"1:10 PM", e:"🐄", th:"c-green", t:"Herd Boy Falls Asleep — the Cow Walks Home All by Itself",
+        l:"The young herdsman took the cow out to graze and fell asleep in the shade of a tree. He woke to find the cow gone! But when he reached home — there it stood, right in its shed!",
+        b:"Villagers laughed that the cow was more responsible than its owner. Red-faced, the boy has promised never to nap on grazing duty again." },
+      { c:"life", d:35, tm:"4:20 PM", e:"🧺", th:"c-orange", t:"New Clothes Bleeding Color in the Wash? These Mistakes Are to Blame",
+        l:"First wash, and your new shirt bleeds color all over the whites! A few rules before washing can prevent this laundry disaster.",
+        b:"Wash new colored clothes separately the first time. Turn them inside out — the color lasts longer. Use cold water instead of hot, and dry inside out in the sun so the color fades less." },
+      { c:"sport", d:35, tm:"7:00 PM", e:"🏏", th:"c-green", t:"Young Pacer Takes Five Wickets in Two Overs and Turns the Match",
+        l:"Just as the opponents were cruising toward victory, the young fast bowler produced a storm. Five wickets in two consecutive overs — the match turned in a moment.",
+        b:"After the game he said, 'I just focused on line and length. The team won — that is what matters.' The captain handed him the match ball as a keepsake." },
+      /* ---------- 44 days ago ---------- */
+      { c:"story", d:44, tm:"10:30 AM", e:"🏚️", th:"c-purple", t:"The Last Resident of the Old House",
+        l:"News that the century-old house in the middle of the city will be demolished has saddened many. Generations spent their childhood on its veranda.",
+        b:"The house's last resident, elderly Rabeya Khatun, said, 'Bricks and stone can be broken — memories cannot. I was married in this courtyard; my children played here.'\nBefore leaving, she took a sapling from the house's mango tree — to plant at her new home. So that the roots remain, somewhere." },
+      { c:"tech", d:44, tm:"12:50 PM", e:"🖨️", th:"c-teal", t:"Printer Ink-Saving Tricks — Cut Your Costs in Half",
+        l:"At home or in the office, printer ink is not cheap. A few small habits can bring that cost down by nearly half.",
+        b:"For draft work, use 'Draft' mode in the print settings. Preview pages before printing to avoid waste. Write at the right font size from the start instead of shrinking later.\nAnd the old trick still works: a gentle shake of the cartridge buys you a few more days." },
+      { c:"news", d:44, tm:"3:30 PM", e:"🐝", th:"c-yellow", t:"Young Beekeeper's Success Story Inspires Local Youth",
+        l:"He started with just ten boxes. Now his farm has eighty beehives and a respectable monthly income — and young people from the area come to learn from him.",
+        b:"Entrepreneur Sohel said, 'Beekeeping needs little space and limited care. The mustard and orchard seasons bring the best income.' He also advises newcomers for free.\nThe agriculture office notes that beekeeping increases crop pollination too — a win for farmers as well." },
+      { c:"fun", d:44, tm:"8:15 PM", e:"🎈", th:"c-pink", t:"Uncle Blows Up a Balloon — What Happened Next Had the Kids Rolling",
+        l:"Uncle was inflating balloons for the birthday decorations. One balloon grew and grew while everyone watched — then, BANG, it burst right in front of his face!",
+        b:"Uncle jumped, but the children rolled on the floor laughing. The moment was caught on video — now it is the most-shared clip in the family group.\nUncle has declared that next time, a pump will do the inflating. The kids, of course, are hoping uncle does it himself again!" },
+      /* ---------- 55 days ago ---------- */
+      { c:"life", d:55, tm:"8:40 AM", e:"🌿", th:"c-green", t:"Keeping a Basil Plant Alive: Why It Dies, and How to Save It",
+        l:"In many homes, the basil plant suddenly dries up. Most of the time, the cause is a watering mistake — either too much, or too little.",
+        b:"Basil loves the sun — keep it where it gets at least four to five hours of sunlight a day. Water when the soil dries, but never let water stand in the pot. Pinch off the flower heads regularly and the plant grows bushy.\nIn winter, protect it from cold wind — that is when these plants die most often." },
+      { c:"sport", d:55, tm:"1:40 PM", e:"♟️", th:"c-blue", t:"College Student Beats Them All to Top the Chess Championship",
+        l:"Defeating experienced players, a college student has won the district chess championship. The final match lasted nearly three hours.",
+        b:"He said, 'Chess taught me patience. Before every move, I think through three possibilities.' In his view, a game like chess is far better for the brain than mobile games.\nOrganizers say school-level chess tournaments will begin next year." },
+      { c:"news", d:55, tm:"5:00 PM", e:"🚑", th:"c-red", t:"Young Donors Turn Out in Force — Blood Drive Collects 200 Bags",
+        l:"'Give blood, save a life.' Answering the call, hundreds of young people crowded the donation camp. By day's end, nearly 200 bags of blood had been collected.",
+        b:"First-time donor Sharmin said, 'I was nervous — but afterwards I thought, such a big thing, done so easily! I will donate again.'\nOrganizers say the collected blood will be used for emergencies at hospitals across the district." },
+      { c:"story", d:55, tm:"9:30 PM", e:"🧳", th:"c-orange", t:"The Son Who Came Home After Eight Years Abroad",
+        l:"Rafiq returned home after eight years. His mother did not know — he told no one, wanting it to be a surprise. When he knocked at night and his mother opened the door, she froze.",
+        b:"At first she could not believe her eyes. Then she held her son and cried for a long time. Neighbors gathered to see Rafiq.\nRafiq said, 'Abroad has everything — money, comfort. But not my mother's cooking, and not this courtyard. From now on, I will come at least once a year.'" },
+      /* ---------- 68 days ago ---------- */
+      { c:"tech", d:68, tm:"10:00 AM", e:"📧", th:"c-blue", t:"3 Essential Rules to Keep Your Email Account Safe",
+        l:"If your email gets hacked, the danger does not stop at email — the keys to your banking and social accounts live in that one inbox. Security is essential.",
+        b:"One: use a strong, unique password — not your birthday or name. Two: always turn on two-step verification. Three: never log in through links in unfamiliar emails — check the address first.\nCheck your login history now and then — if you see an unknown device, change the password immediately." },
+      { c:"fun", d:68, tm:"12:30 PM", e:"🍦", th:"c-pink", t:"Elderly Man Stops at the Ice Cream Cart — and Buys One for Every Child There",
+        l:"A group of children stood around the ice cream cart — some had money in their pockets, some did not. An elderly man passing by stopped, and what he did next put a smile on every face.",
+        b:"He bought ice cream for every child there. 'My grandchildren live far away,' he said. 'Seeing your smiles is like seeing them.'\nThe children now call him 'Ice Cream Grandpa.' The cart seller says grandpa visits the neighborhood from time to time." },
+      { c:"life", d:68, tm:"4:10 PM", e:"🪴", th:"c-teal", t:"Low Light Indoors? These Plants Survive Easily",
+        l:"Not enough sunlight inside the house for plants? That idea is wrong. Plenty of plants thrive happily in low light.",
+        b:"Snake plants, money plants and ZZ plants — these three survive almost on neglect. They need little water and manage with little light, making them perfect for an office desk or living room.\nPlants clean the air in your home, and seeing green lifts the mood too. Start with just one." },
+      { c:"news", d:68, tm:"6:50 PM", e:"🎨", th:"c-purple", t:"Over 500 Young Artists Join the Children's Drawing Competition",
+        l:"'My Village, My City' — over five hundred children sat down to draw on the theme. Their pages bloomed with rivers, fields, schools and dream houses in bright colors.",
+        b:"The judges said they were amazed by the children's imagination. Along with the winners, every participant received a certificate and a box of colors.\nParents have asked for more events like this." },
+      /* ---------- 82 days ago ---------- */
+      { c:"sport", d:82, tm:"9:20 AM", e:"🏏", th:"c-green", t:"Five Wickets on Test Debut — Young Spinner Makes History",
+        l:"Taking five wickets on his Test debut, the young spinner has grabbed everyone's attention. His spin dismantled the opposition in the second innings.",
+        b:"After the match he said, 'The seniors gave me confidence. I just bowled to my plan.' According to the coach, his patience and control are his greatest strengths." },
+      { c:"story", d:82, tm:"1:50 PM", e:"📻", th:"c-orange", t:"The Old Radio Still Plays Every Morning",
+        l:"Grandmother still switches on grandfather's old radio every morning. News, songs, farming programs — her day begins with the radio.",
+        b:"We ask her — with TV and phones around, why the radio? She smiles: 'In this radio, I hear your grandfather's voice. We used to sit together and listen to the news.'\nSome things technology cannot replace. The radio is not just a device — it is a forty-year companion." },
+      { c:"fun", d:82, tm:"5:20 PM", e:"🐱", th:"c-yellow", t:"Cat Walks Into an Online Class — the Teacher's Reaction Goes Viral",
+        l:"The online class was proceeding seriously when a student's pet cat strolled across the camera — and sat down right on the keyboard! A string of random letters appeared on the screen.",
+        b:"The teacher paused, then laughed and said, 'It seems the cat wants to attend today's lesson too. Attendance granted!'\nThat clip from the class recording is now everyone's favorite — the cat is reportedly the school's unofficial mascot." },
+      { c:"life", d:82, tm:"8:40 PM", e:"🧘", th:"c-pink", t:"5 Small Daily Habits That Genuinely Reduce Stress",
+        l:"Work pressure, family worries — stress is part of everyone's life now. But small habits can bring it under control more than you would think.",
+        b:"Take five minutes of deep breathing in the morning. Spend some time away from your phone each day. Talk openly with someone close. Before sleep, recall the good moments of the day. And once a week, give time to something you love.\nStress will not vanish in a day — but habits slowly lighten the mind." },
+      /* ---------- 97 days ago ---------- */
+      { c:"news", d:97, tm:"9:50 AM", e:"🌳", th:"c-green", t:"5,000 Saplings Planted in a Single Day in Tree-Planting Drive",
+        l:"For Environment Day, the whole area joined a tree-planting drive. From school students to the elderly — together they planted nearly five thousand saplings in one day.",
+        b:"Organizers say planting is not enough — every sapling has been assigned to a volunteer who will care for it. A count of surviving trees will be published at year's end.\nEnvironmentalists say regular drives like this can positively change the area's temperature and air quality." },
+      { c:"tech", d:97, tm:"12:10 PM", e:"🗂️", th:"c-blue", t:"Phone Storage Always Full? These Files Are the Real Culprits",
+        l:"'Storage full' — almost everyone has seen those words. Yet most of the space is eaten by unnecessary files we never even notice.",
+        b:"The biggest culprit is the messaging app download folder — gigabytes of greeting videos and photos. Then come duplicate photos and forgotten screen recordings.\nSpend ten minutes once a month clearing these out. Keep important photos backed up in the cloud — your phone stays light, and your memories stay safe." },
+      { c:"fun", d:97, tm:"4:30 PM", e:"🎤", th:"c-red", t:"Grandpa's Karaoke Song Earns a Standing Ovation From the Judges",
+        l:"At the family karaoke contest, 68-year-old grandpa put his name down. Everyone expected a bit of fun — but he sang an old classic with such feeling that the judges rose for a standing ovation!",
+        b:"Grandpa said he used to sing in a band in his youth, but family responsibilities made him give it up. His grandchildren are the ones who brought him back to the stage.\nFirst prize went to grandpa too. His words: 'There is no age limit on a hobby.'" },
+      { c:"sport", d:97, tm:"7:10 PM", e:"🚴", th:"c-teal", t:"Over 300 People Join the City Cycling Rally",
+        l:"Carrying the message of healthy living, a cycling rally rolled through the city. From children to the elderly, more than three hundred people joined the ten-kilometer ride.",
+        b:"Organizers say there is no alternative to cycling for reducing traffic and pollution. Many participants said they now plan to cycle to work at least twice a week.\nAt the end of the rally, everyone received a sapling to take home." },
+      /* ---------- 115 days ago ---------- */
+      { c:"story", d:115, tm:"10:15 AM", e:"🪁", th:"c-purple", t:"The Lost Kite That Came Back a Year Later",
+        l:"At last year's festival, his favorite kite tore its string and flew far away. Little Rahat was heartbroken for days. At this year's festival, something unbelievable happened!",
+        b:"A boy from the next village arrived flying a kite — and Rahat froze. On its body was the star he had drawn with his own hand! The boy said the kite had been stuck in a tree at their house for a year.\nThere was no fight over the kite — instead, the two boys are now friends. These days, they fly it together." },
+      { c:"life", d:115, tm:"1:25 PM", e:"🍋", th:"c-yellow", t:"Throwing Away Lemon Peels? Here Are 5 Surprising Uses",
+        l:"After squeezing the juice, the peel goes straight into the bin. Yet that peel is useful all over the house — once you know, you will never throw it away.",
+        b:"Rub lemon peel on a cutting board to remove odors. Dry peels in a cupboard keep insects away. Water boiled with peel makes floors shine when mopping. A piece of peel in tea adds a lovely aroma. And rubbing peel while washing dishes cuts grease easily.\nA small thing — but it does big work." },
+      { c:"news", d:115, tm:"3:55 PM", e:"📚", th:"c-blue", t:"The Mobile Library Van Is Reaching the Most Remote Villages",
+        l:"A traveling library van is going from village to village with books. For children in villages with no library at all, this initiative is delivering books to their doorstep.",
+        b:"The van carries around two thousand books — stories, rhymes, science, history. It visits each village one day a week, and children can exchange books for free.\nThe founder says, 'One book can change one child's life. We are just doing the delivering.'" },
+      { c:"fun", d:115, tm:"8:20 PM", e:"🧦", th:"c-orange", t:"The Mystery of the Missing Sock — a Story From Every Home",
+        l:"Two socks go into the washing machine, one comes out! This mystery has never been solved anywhere on Earth. But the 'lost sock' has given every family its own stock of funny stories.",
+        b:"One homemaker says her home has a separate basket just for single socks — waiting for their partners to 'return'! Others say socks do not vanish; they hide in the folds of bed sheets.\nYour home surely has its own collection of one-legged socks. Whatever the mystery — the laughter is real for everyone." },
+      /* ---------- 135 days ago ---------- */
+      { c:"news", d:135, tm:"9:10 AM", e:"🏆", th:"c-yellow", t:"Village School's Project Wins at the National Science Fair",
+        l:"With a simple rainwater-harvesting model, three students from a village school have won a prize at the National Science Fair. Their project cost only a few dollars to build!",
+        b:"The students said the idea came from the water problems in their own village. Their teacher said, 'With limited materials, they proved that science is not about big labs — it is about keeping your eyes open and solving problems.'\nThe whole community welcomed them home with a celebration." },
+      { c:"story", d:135, tm:"12:45 PM", e:"🌅", th:"c-orange", t:"The Face at the Window of the Dawn Train",
+        l:"I was traveling to the city on the early train. In the window seat, an elderly woman kept gazing outside. When we started talking, I learned — after forty years, she was returning to her own village.",
+        b:"She said, 'I married and moved to the city. Then came family, children — and I never made it back to the village. Now I am going for my grandson's wedding. Is the village still the same?'\nWhen she stepped off the train, she carried a small bag — and her eyes held a strange light. Some homecomings are not just a journey — they are a whole life coming full circle." },
+      { c:"tech", d:135, tm:"4:05 PM", e:"📺", th:"c-teal", t:"Buying a TV? The Simple Math for Choosing the Right Screen Size",
+        l:"A bigger TV does not always mean a better experience — match the size to your room and you get both eye comfort and viewing pleasure.",
+        b:"The general rule: the ideal screen is roughly one and a half inches for every foot of viewing distance. For eight feet, a 43-to-50-inch screen is plenty. Bigger than that strains the eyes.\nBefore buying, view the picture in the store from your actual distance — your eyes are a better judge than any spec sheet." },
+      { c:"life", d:135, tm:"6:30 PM", e:"🫖", th:"c-pink", t:"Why the Afternoon Tea Chat Means So Much to Us",
+        l:"When afternoon comes, a cup of tea and good conversation — this little ritual is woven into our lives. Psychologists say it is not just a habit; it is good for mental health too.",
+        b:"After a tiring day, light conversation with people close to you releases the mind's pressure. In the old days there were no phones interrupting — now many people are bringing back a 'phones away' rule for tea time.\nThis afternoon, sit down with your loved ones and a cup of tea. And let the conversation happen without phones." }
+      ];
+
+      /* ================================================================
+         Rendering & interaction
+         ================================================================ */
+      (function(){
+        "use strict";
+        var CATNAMES = { news:"News", story:"Stories", fun:"Fun", sport:"Sports", tech:"Tech", life:"Lifestyle" };
+        function dateOf(d){ var t = new Date(); t.setHours(12,0,0,0); t.setDate(t.getDate() - d); return t; }
+        function fmtFull(d){ return dateOf(d).toLocaleDateString("en-US", { weekday:"long", day:"numeric", month:"long", year:"numeric" }); }
+        function fmtShort(d){ return dateOf(d).toLocaleDateString("en-US", { day:"numeric", month:"long", year:"numeric" }); }
+        function relLabel(d){
+          if(d === 0) return "Today";
+          if(d === 1) return "Yesterday";
+          return d + " days ago";
+        }
+        /* Post times are stored ready-formatted, e.g. "9:15 AM" */
+        function fmtTime(tm){ return String(tm); }
+        /* International number formats: 1,234 · 48.2K · 2.7M */
+        function fmtInt(n){ return n.toLocaleString("en-US"); }
+        function fmtK(n){
+          if(n >= 1000000){ var m = n / 1000000; return (m >= 100 ? Math.round(m) : Math.round(m * 10) / 10) + "M"; }
+          if(n >= 1000){ var k = n / 1000; return (k >= 100 ? Math.round(k) : Math.round(k * 10) / 10) + "K"; }
+          return String(n);
+        }
+
+        POSTS.sort(function(a,b){ return a.d - b.d; });
+        POSTS.forEach(function(p, i){ p._i = i; });
+
+        /* ================================================================
+           ENGAGEMENT STATS — every post carries the views, reactions,
+           comments and shares it has accumulated since it was published.
+           Older posts have had longer to grow, so their numbers are
+           bigger — the totals are fixed per post and always visible.
+           ================================================================ */
+        function hashN(n){ var x = Math.sin(n) * 43758.5453; return x - Math.floor(x); }
+        function statsFor(p){
+          var i = p._i + 11;
+          var ageF = 0.35 + Math.sqrt(p.d + 1) * 0.85; /* grows with post age */
+          var views = Math.round((40000 + hashN(i * 1.37) * 230000) * ageF);
+          var total = Math.round(views * (0.03 + hashN(i * 2.91) * 0.05));
+          var like = Math.round(total * 0.52);
+          var love = Math.round(total * 0.24);
+          var haha = Math.round(total * 0.13);
+          var wow = Math.max(0, total - like - love - haha);
+          return {
+            views: views, total: like + love + haha + wow,
+            like: like, love: love, haha: haha, wow: wow,
+            comments: Math.round(total * (0.10 + hashN(i * 3.53) * 0.12)),
+            shares: Math.round(total * (0.05 + hashN(i * 4.17) * 0.08))
+          };
+        }
+        POSTS.forEach(function(p){ p._s = statsFor(p); p._my = null; });
+
+        var REACTS = [
+          { k:"like", e:"👍", label:"Like" },
+          { k:"love", e:"❤️", label:"Love" },
+          { k:"haha", e:"😂", label:"Haha" },
+          { k:"wow",  e:"😮", label:"Wow" }
+        ];
+        function statsHtml(p){
+          var s = p._s;
+          return '<div class="post-stats">' +
+            '<span class="rsum"><span class="ric ric-like">👍</span><span class="ric ric-love">❤️</span><span class="ric ric-haha">😂</span>' +
+            '<b class="rtotal" data-idx="' + p._i + '">' + fmtK(s.total + (p._my ? 1 : 0)) + '</b></span>' +
+            '<span>💬 ' + fmtInt(s.comments) + ' comments</span>' +
+            '<span>↗️ ' + fmtInt(s.shares) + ' shares</span>' +
+            '<span class="sviews">👁 ' + fmtK(s.views) + ' views</span></div>';
+        }
+        function reactsHtml(p){
+          return '<div class="post-foot">' + REACTS.map(function(r){
+            var on = p._my === r.k;
+            return '<button class="react' + (on ? ' active' : '') + '" data-react="' + r.k + '" data-idx="' + p._i + '" aria-pressed="' + on + '">' +
+              '<span class="ric ric-' + r.k + '">' + r.e + '</span>' + r.label +
+              ' <span class="rcount">' + fmtK(p._s[r.k] + (on ? 1 : 0)) + '</span></button>';
+          }).join("") + '</div>';
+        }
+        function refreshReacts(idx){
+          var p = POSTS[idx];
+          document.querySelectorAll('[data-react][data-idx="' + idx + '"]').forEach(function(btn){
+            var k = btn.getAttribute("data-react");
+            var on = p._my === k;
+            btn.classList.toggle("active", on);
+            btn.setAttribute("aria-pressed", on);
+            btn.querySelector(".rcount").textContent = fmtK(p._s[k] + (on ? 1 : 0));
+          });
+          document.querySelectorAll('.rtotal[data-idx="' + idx + '"]').forEach(function(el){
+            el.textContent = fmtK(p._s.total + (p._my ? 1 : 0));
+          });
+        }
+
+        var groups = [], gmap = {};
+        POSTS.forEach(function(p){
+          if(!gmap[p.d]){ gmap[p.d] = { d:p.d, posts:[] }; groups.push(gmap[p.d]); }
+          gmap[p.d].posts.push(p);
+        });
+
+        var maxD = groups.length ? groups[groups.length-1].d : 0;
+        var totalViews = POSTS.reduce(function(sum, p){ return sum + p._s.views; }, 0);
+        document.getElementById("siteStats").textContent =
+          "🗂️ " + POSTS.length + " posts · 👁 " + fmtK(totalViews) + " total views · Archive: " + fmtShort(maxD) + " – today · New posts every day";
+
+        /* ---------- In-feed ad pool (one ad every 3 posts) ---------- */
+        var adPool = [
+          { type:"wide", cls:"c-red",    big:"⚡ Flash Sale — Only 2 Hours Left!", small:"Half price on everything, free delivery included", cta:"" },
+          { type:"box",  cls:"c-green",  big:"🎮 New Game Released!", small:"Download now & get 500 free bonus coins", cta:"Play Now" },
+          { type:"wide", cls:"c-blue",   big:"📶 Cheapest Data Pack Ever", small:"30 GB for only $2.99 — valid 30 days", cta:"" },
+          { type:"box",  cls:"c-purple", big:"⌚ Smartwatch — 50% OFF", small:"Waterproof, heart-rate sensor & more", cta:"Buy Now" },
+          { type:"wide", cls:"c-green",  big:"🎁 Lucky Draw — Win a Smartphone!", small:"Tap to enter — draw every Friday", cta:"" },
+          { type:"box",  cls:"c-orange", big:"🍔 Buy 1 Get 1 Free Burgers!", small:"Today only — free home delivery", cta:"Order Now" },
+          { type:"wide", cls:"c-teal",   big:"✈️ Flight Tickets — 30% Cashback", small:"All routes, domestic & international — book now", cta:"" },
+          { type:"box",  cls:"c-pink",   big:"👗 Fashion Sale! Everything on Sale", small:"New collection from just $6.99", cta:"Shop Now" }
+        ];
+        var nativePool = [
+          { cls:"c-green", emoji:"💸", h:"Play games on your phone & win real cash prizes — thousands already earning", p:"Join now and get a welcome bonus on your first game." },
+          { cls:"c-orange", emoji:"🏍️", h:"New motorbike with only $99 down payment — easy installments", p:"Offer live at showrooms nationwide. Limited stock." },
+          { cls:"c-purple", emoji:"📚", h:"Learn English from home — first class completely free", p:"Live classes, certificates & practice — all in one app." },
+          { cls:"c-teal", emoji:"🏠", h:"Apartments for rent — with lift & generator backup", p:"Best locations for families. Tap to see photos & details." }
+        ];
+        var adCounter = 0;
+        function nextAdHtml(){
+          adCounter++;
+          if(adCounter === 2){
+            return '<section class="ad-video ad-wide" data-ad-slot="in-feed-video">' +
+              '<div class="ad-slot"><span class="ad-tag">Video Ad</span>' +
+              '<button class="ad-close" data-close aria-label="Close">✕</button>' +
+              '<div class="creative"><button class="play-btn pulse" aria-label="Play video">▶</button>' +
+              '<div class="big">📺 Video Ad</div><div class="small video-note">Tap the play button to watch</div></div>' +
+              '<div class="progress"></div></div></section>';
+          }
+          if(adCounter % 4 === 0){
+            var n = nativePool[(adCounter/4 - 1) % nativePool.length];
+            return '<a class="native-item" href="#" onclick="return false" data-ad-slot="in-feed-native">' +
+              '<div class="native-thumb ' + n.cls + '">' + n.emoji + '</div><div>' +
+              '<span class="native-badge">Sponsored</span><h3>' + n.h + '</h3><p>' + n.p + '</p></div></a>';
+          }
+          var a = adPool[(adCounter - 1) % adPool.length];
+          var inner = '<div class="big">' + a.big + '</div><div class="small">' + a.small + '</div>' +
+            (a.cta ? '<span class="cta">' + a.cta + '</span>' : '');
+          return '<section class="' + (a.type === "box" ? "ad-box" : "ad-wide") + '" data-ad-slot="in-feed-' + adCounter + '">' +
+            '<div class="ad-slot"><span class="ad-tag">Ad</span>' +
+            '<button class="ad-close" data-close aria-label="Close">✕</button>' +
+            '<a class="creative ' + a.cls + '" href="#" onclick="return false">' + inner + '</a></div></section>';
+        }
+
+        function postHtml(p){
+          return '<article class="post" data-cat="' + p.c + '">' +
+            '<div class="thumb ' + p.th + '">' + p.e + '</div>' +
+            '<div class="post-meta"><span class="chip ' + p.c + '">' + CATNAMES[p.c] + '</span>' +
+            '<time>🕐 ' + relLabel(p.d) + ' · ' + fmtTime(p.tm) + ' · ' + fmtShort(p.d) + '</time></div>' +
+            '<h3><button data-open="' + p._i + '">' + p.t + '</button></h3>' +
+            '<p>' + p.l + '</p>' +
+            '<button class="read-full" data-open="' + p._i + '">Read Full Story →</button>' +
+            statsHtml(p) +
+            reactsHtml(p) +
+            '</article>';
+        }
+        function dateHeadHtml(g){
+          return '<div class="date-head"><span class="d">📅 ' + relLabel(g.d) + ' — ' + fmtFull(g.d) + '</span>' +
+            '<div class="bar"></div><span class="cnt">' + g.posts.length + ' posts</span></div>';
+        }
+
+        var feed = document.getElementById("feed");
+        var moreBtn = document.getElementById("moreBtn");
+        var filterCat = "all";
+        var groupsShown = 0;
+        var postSinceAd = 0;
+
+        function renderGroups(list){
+          var html = "";
+          list.forEach(function(g){
+            var visible = filterCat === "all" ? g.posts : g.posts.filter(function(p){ return p.c === filterCat; });
+            if(!visible.length) return;
+            html += dateHeadHtml({ d:g.d, posts:visible });
+            visible.forEach(function(p){
+              html += postHtml(p);
+              postSinceAd++;
+              if(postSinceAd >= 3){ html += nextAdHtml(); postSinceAd = 0; }
+            });
+          });
+          return html;
+        }
+        function updateMoreBtn(){
+          if(filterCat !== "all"){ moreBtn.style.display = "none"; return; }
+          moreBtn.style.display = "";
+          if(groupsShown >= groups.length){
+            moreBtn.disabled = true;
+            moreBtn.textContent = "🗂️ You've reached the end — all " + POSTS.length + " posts shown";
+          } else {
+            moreBtn.disabled = false;
+            moreBtn.textContent = "⬇ Load Older Posts (Archive)";
+          }
+        }
+        function showInitialFeed(){
+          feed.innerHTML = "";
+          adCounter = 0; postSinceAd = 0;
+          var first = groups.slice(0, 3);
+          groupsShown = first.length;
+          feed.innerHTML = renderGroups(first);
+          updateMoreBtn();
+        }
+        moreBtn.addEventListener("click", function(){
+          var next = groups.slice(groupsShown, groupsShown + 3);
+          if(!next.length) return;
+          var prevHeads = feed.querySelectorAll(".date-head").length;
+          groupsShown += next.length;
+          var wrap = document.createElement("div");
+          wrap.innerHTML = renderGroups(next);
+          while(wrap.firstChild) feed.appendChild(wrap.firstChild);
+          updateMoreBtn();
+          var heads = feed.querySelectorAll(".date-head");
+          if(heads[prevHeads]) heads[prevHeads].scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        /* ---------- Category filter ---------- */
+        document.querySelectorAll(".cat").forEach(function(cat){
+          cat.addEventListener("click", function(){
+            document.querySelectorAll(".cat").forEach(function(c){ c.classList.remove("active"); });
+            cat.classList.add("active");
+            filterCat = cat.getAttribute("data-filter");
+            if(filterCat === "all"){ showInitialFeed(); }
+            else {
+              adCounter = 0; postSinceAd = 0;
+              feed.innerHTML = renderGroups(groups);
+              updateMoreBtn();
+            }
+            window.scrollTo({ top:0, behavior:"smooth" });
+          });
+        });
+
+        /* ---------- Article view ---------- */
+        var feedView = document.getElementById("feedView");
+        var articleView = document.getElementById("articleView");
+        function midAdHtml(){
+          return '<section class="ad-box" data-ad-slot="article-middle">' +
+            '<div class="ad-slot"><span class="ad-tag">Ad</span>' +
+            '<button class="ad-close" data-close aria-label="Close">✕</button>' +
+            '<a class="creative c-blue" href="#" onclick="return false">' +
+            '<div class="big">🎧 Wireless Earbuds</div><div class="small">Only $7.99 — cash on delivery</div>' +
+            '<span class="cta">Order Now</span></a></div></section>';
+        }
+        function openArticle(idx){
+          var p = POSTS[idx];
+          if(!p) return;
+          var thumb = document.getElementById("artThumb");
+          thumb.className = "thumb " + p.th;
+          thumb.textContent = p.e;
+          var chip = document.getElementById("artChip");
+          chip.className = "chip " + p.c;
+          chip.textContent = CATNAMES[p.c];
+          document.getElementById("artDate").textContent = "🕐 " + fmtFull(p.d) + " · " + fmtTime(p.tm);
+          document.getElementById("artTitle").textContent = p.t;
+          document.getElementById("artStats").innerHTML = statsHtml(p);
+          document.getElementById("artReacts").innerHTML = reactsHtml(p);
+          var paras = [p.l].concat(p.b.split("\n"));
+          var body = document.getElementById("artBody");
+          body.innerHTML = "";
+          paras.forEach(function(txt, i){
+            var el = document.createElement("p");
+            el.textContent = txt;
+            body.appendChild(el);
+            if(i === 0){
+              var tmp = document.createElement("div");
+              tmp.innerHTML = midAdHtml();
+              body.appendChild(tmp.firstChild);
+            }
+          });
+          var rel = POSTS.filter(function(x){ return x.c === p.c && x._i !== p._i; })
+            .concat(POSTS.filter(function(x){ return x.c !== p.c; })).slice(0, 3);
+          document.getElementById("relatedList").innerHTML = rel.map(function(r){
+            return '<a class="related-item" data-open="' + r._i + '"><b>' + r.t + '</b>' +
+              '<span>' + CATNAMES[r.c] + ' · ' + relLabel(r.d) + ' · ' + fmtShort(r.d) + '</span></a>';
+          }).join("");
+          feedView.style.display = "none";
+          articleView.style.display = "block";
+          window.scrollTo({ top:0 });
+        }
+        document.getElementById("backBtn").addEventListener("click", function(){
+          articleView.style.display = "none";
+          feedView.style.display = "";
+          window.scrollTo({ top:0 });
+        });
+
+        /* ---------- Global click handler ---------- */
+        document.addEventListener("click", function(e){
+          var openBtn = e.target.closest("[data-open]");
+          if(openBtn){ openArticle(+openBtn.getAttribute("data-open")); return; }
+          var closeBtn = e.target.closest("[data-close]");
+          if(closeBtn){
+            if(closeBtn.disabled) return; /* cannot close before the timer ends */
+            var slot = closeBtn.closest(".ad-slot");
+            if(slot) slot.style.display = "none";
+            return;
+          }
+          var reactBtn = e.target.closest("[data-react]");
+          if(reactBtn){
+            var rIdx = +reactBtn.getAttribute("data-idx");
+            var rType = reactBtn.getAttribute("data-react");
+            var rPost = POSTS[rIdx];
+            /* One reaction per reader: tapping again removes it,
+               tapping another switches to it — counts update live. */
+            rPost._my = (rPost._my === rType) ? null : rType;
+            refreshReacts(rIdx);
+            return;
+          }
+          var play = e.target.closest(".play-btn");
+          if(play && !play.dataset.done){
+            play.dataset.done = "1";
+            var vslot = play.closest(".ad-slot");
+            var note2 = vslot.querySelector(".video-note");
+            var bar = vslot.querySelector(".progress");
+            play.style.display = "none";
+            if(note2) note2.textContent = "Ad playing…";
+            var start = Date.now(), dur = 15000;
+            var step = function(){
+              var pc = Math.min(100, (Date.now() - start) / dur * 100);
+              if(bar) bar.style.width = pc + "%";
+              if(pc < 100){ requestAnimationFrame(step); }
+              else if(note2){ note2.textContent = "Ad finished — thank you! 🎉"; }
+            };
+            requestAnimationFrame(step);
+          }
+        });
+
+        /* ================================================================
+           ★★★  AD TIMER SYSTEM  ★★★
+           1) POPUP ADS — auto-close timer (the main timer):
+              Even if the visitor never taps the ✕ button, every popup
+              closes by itself after its set time. The time differs per
+              popup — between 8 and 20 seconds (see POPUP_AUTO_CLOSE).
+              A countdown at the bottom of the popup shows the seconds left.
+              The ✕ button stays disabled for the first 5 seconds.
+           2) BANNER / BOX ADS — ✕ button timer:
+              The ✕ only works after a 5-second timer ends; before that
+              the ad cannot be closed. A pill next to the button counts down.
+           ================================================================ */
+        var POPUP_AUTO_CLOSE = { interstitial: 8, popup2: 15 }; /* per-popup, 8–20 seconds */
+        var POPUP_GATE_SECONDS = 5;  /* seconds before the popup ✕ becomes active */
+        var BANNER_GATE_SECONDS = 5; /* seconds before a banner ✕ becomes active */
+
+        /* ---------- Popup auto-close timer ---------- */
+        function startPopupTimer(popupEl, closeBtn, noteEl2, autoSeconds){
+          var gateLeft = POPUP_GATE_SECONDS;
+          var autoLeft = autoSeconds;
+          closeBtn.disabled = true;
+          closeBtn.textContent = String(gateLeft);
+          function renderNote(){
+            noteEl2.textContent = "⏱ This ad will close automatically in " + autoLeft + " seconds";
+          }
+          renderNote();
+          var iv = setInterval(function(){
+            autoLeft--; gateLeft--;
+            if(gateLeft > 0){ closeBtn.textContent = String(gateLeft); }
+            else if(closeBtn.disabled){ closeBtn.disabled = false; closeBtn.textContent = "✕"; }
+            if(autoLeft > 0){ renderNote(); }
+            else { clearInterval(iv); popupEl.hidden = true; } /* <- closes by itself */
+          }, 1000);
+          closeBtn.addEventListener("click", function(){
+            if(closeBtn.disabled) return;
+            clearInterval(iv);
+            popupEl.hidden = true;
+          });
+        }
+
+        /* First popup — appears on page load, auto-closes in 8 seconds */
+        startPopupTimer(
+          document.getElementById("interstitial"),
+          document.getElementById("interstitialClose"),
+          document.getElementById("countNote"),
+          POPUP_AUTO_CLOSE.interstitial
+        );
+
+        /* Second popup — appears after 30 seconds, auto-closes in 15 seconds */
+        var popup2 = document.getElementById("popup2");
+        setTimeout(function(){
+          popup2.hidden = false;
+          startPopupTimer(popup2, document.getElementById("popup2Close"),
+            document.getElementById("countNote2"), POPUP_AUTO_CLOSE.popup2);
+        }, 30000);
+
+        /* ---------- Banner/box ad ✕ timer ---------- */
+        function armAdClose(slot){
+          if(!slot || slot.getAttribute("data-timer-armed")) return;
+          var btn = slot.querySelector("[data-close]");
+          if(!btn) return;
+          slot.setAttribute("data-timer-armed", "1");
+          btn.disabled = true;
+          btn.textContent = String(BANNER_GATE_SECONDS);
+          var pill = document.createElement("span");
+          pill.className = "ad-timer";
+          pill.textContent = "⏱ " + BANNER_GATE_SECONDS + " sec";
+          slot.appendChild(pill);
+          var leftB = BANNER_GATE_SECONDS;
+          var ivB = setInterval(function(){
+            leftB--;
+            if(leftB > 0){
+              btn.textContent = String(leftB);
+              pill.textContent = "⏱ " + leftB + " sec";
+            } else {
+              clearInterval(ivB);
+              btn.disabled = false;
+              btn.textContent = "✕";
+              pill.textContent = "✕ You can close now";
+              pill.classList.add("done");
+              setTimeout(function(){ pill.style.opacity = "0"; }, 3000);
+            }
+          }, 1000);
+        }
+        document.querySelectorAll(".ad-slot").forEach(armAdClose);
+        /* Ads added later (in-feed / article) get the timer automatically too */
+        new MutationObserver(function(muts){
+          muts.forEach(function(m){
+            m.addedNodes.forEach(function(n){
+              if(n.nodeType !== 1) return;
+              if(n.classList && n.classList.contains("ad-slot")) armAdClose(n);
+              if(n.querySelectorAll) n.querySelectorAll(".ad-slot").forEach(armAdClose);
+            });
+          });
+        }).observe(document.body, { childList:true, subtree:true });
+
+        showInitialFeed();
+      })();
+    </script>
+  </body>
+</html>
