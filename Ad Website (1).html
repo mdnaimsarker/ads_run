@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>বিজ্ঞাপনের রাজা — Ad Raja | খবর, গল্প আর বিনোদন</title>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         ★★★  AD NETWORK HEAD CODE — এখানে বসাও  ★★★
+         যেকোনো অ্যাড নেটওয়ার্কের head কোড এই জায়গায় বসালে
+         পুরো সাইটে (সব পোস্ট + আর্টিকেল ভিউ) কাজ করবে।
+
+         1) PopAds (popunder):
+            PopAds প্যানেল থেকে পাওয়া popunder কোডটা
+            ঠিক এই কমেন্টের নিচে বসাও।
+
+         2) Google AdSense:
+            AdSense-এর দেওয়া head কোডটা (pagead2.googlesyndication.com
+            থেকে লোড হওয়া স্ক্রিপ্ট) এখানে বসাও। ব্যানার স্লটগুলোতে
+            চাইলে AdSense-এর ins ট্যাগের কোডও বসানো যাবে।
+
+         3) Monetag:
+            Monetag-এর verification meta ট্যাগ আর popunder কোড
+            এখানে বসাও।
+
+         4) অন্য যেকোনো নেটওয়ার্ক (Adsterra, HilltopAds, PropellerAds ইত্যাদি):
+            ওদের দেওয়া head কোড এখানেই বসবে।
+
+         ↓↓↓  কোড বসানোর জায়গা (এই লাইনের নিচে)  ↓↓↓
+
+         ↑↑↑  কোড বসানোর জায়গা (এই লাইনের ওপরে)  ↑↑↑
+         ════════════════════════════════════════════════════════════════════ -->
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#fdf6e3; --ink:#1a1207; --panel:#ffffff; --line:#e8dcc0;
+        --red:#e62117; --blue:#0b5ed7; --yellow:#ffc107; --green:#0f9d58; --muted:#6b5d43;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --bg:#14100a; --ink:#fdf6e3; --panel:#221b10; --line:#3d3220; --muted:#b8a888; }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+        padding-bottom:78px;
+      }
+
+      /* ================= AD COMMON =================
+         সব বিজ্ঞাপন স্লটে data-ad-slot attribute আছে।
+         PopAds কোড বসানোর জায়গা: প্রতিটা স্লটের .ad-slot বক্সের ভেতরে
+         ডেমো .creative-এর বদলে আসল অ্যাড কোড বসালেই হবে। */
+      .ad-tag{
+        position:absolute; top:6px; left:6px; z-index:3;
+        background:rgba(0,0,0,.72); color:#fff;
+        font-size:10px; font-weight:700; letter-spacing:.06em;
+        padding:2px 7px; border-radius:3px; text-transform:uppercase;
+      }
+      .ad-close{
+        position:absolute; top:4px; right:4px; z-index:4;
+        width:36px; height:36px; min-height:36px;
+        border:none; border-radius:50%;
+        background:rgba(0,0,0,.72); color:#fff;
+        font-size:17px; line-height:1; cursor:pointer;
+        display:flex; align-items:center; justify-content:center;
+      }
+      /* ===== TIMER — টাইমার শেষ না হলে কোনো অ্যাড বন্ধ হবে না ===== */
+      .ad-close:disabled{
+        opacity:.55; cursor:not-allowed;
+        background:rgba(0,0,0,.85); color:#ffd21f;
+        font-size:15px; font-weight:900;
+      }
+      .ad-timer{
+        position:absolute; top:9px; right:48px; z-index:4;
+        background:rgba(0,0,0,.85); color:#ffd21f;
+        font-size:11.5px; font-weight:800; letter-spacing:.02em;
+        padding:4px 10px; border-radius:999px;
+        border:1px solid rgba(255,210,31,.5);
+        pointer-events:none; white-space:nowrap;
+        transition:opacity .5s ease;
+      }
+      .ad-timer.done{ color:#7dff9a; border-color:rgba(125,255,154,.5); }
+      .ad-slot{ position:relative; overflow:hidden; border-radius:10px; }
+      .creative{
+        position:absolute; inset:0;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:14px; gap:4px;
+        color:#fff; text-decoration:none;
+      }
+      .creative .big{ font-weight:900; line-height:1.12; text-shadow:0 2px 0 rgba(0,0,0,.25); }
+      .creative .small{ font-weight:600; opacity:.95; }
+      .creative .cta{
+        margin-top:8px; background:#fff; color:#111; font-weight:800;
+        padding:9px 20px; border-radius:999px; font-size:14px;
+        box-shadow:0 3px 0 rgba(0,0,0,.3);
+      }
+      .c-red{ background:linear-gradient(135deg,#ff3d2e,#b30d02); }
+      .c-blue{ background:linear-gradient(135deg,#1e88ff,#0b3fa0); }
+      .c-yellow{ background:linear-gradient(135deg,#ffd21f,#ff8a00); color:#231600; }
+      .c-yellow .big,.c-yellow .small{ text-shadow:none; }
+      .c-green{ background:linear-gradient(135deg,#19c37d,#046c3c); }
+      .c-purple{ background:linear-gradient(135deg,#8e2de2,#4a00e0); }
+      .c-orange{ background:linear-gradient(135deg,#ff8a3d,#d63c00); }
+      .c-teal{ background:linear-gradient(135deg,#00b8a9,#005f56); }
+      .c-pink{ background:linear-gradient(135deg,#ff4d8d,#a10044); }
+
+      .top-ad{ position:sticky; top:0; z-index:50; background:var(--bg); padding:6px 8px 2px; }
+      .top-ad .ad-slot{ height:64px; max-width:970px; margin:0 auto; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+      .top-ad .big{ font-size:18px; }
+      .top-ad .small{ font-size:12px; }
+
+      .ticker{ background:#111; color:#ffd21f; overflow:hidden; white-space:nowrap; font-weight:700; font-size:13px; padding:7px 0; margin-top:4px; }
+      .ticker span{ display:inline-block; padding-right:48px; animation:tick 24s linear infinite; }
+      @keyframes tick{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+      @media (prefers-reduced-motion: reduce){
+        .ticker span{ animation:none; }
+        .pulse{ animation:none !important; }
+      }
+
+      .ad-wide{ margin:16px 0; }
+      .ad-wide .ad-slot{ height:110px; box-shadow:0 3px 14px rgba(0,0,0,.15); }
+      .ad-wide .big{ font-size:clamp(19px,4.5vw,29px); }
+      .ad-wide .small{ font-size:13px; }
+
+      .ad-box{ margin:16px 0; }
+      .ad-box .ad-slot{ height:250px; max-width:420px; margin:0 auto; box-shadow:0 3px 14px rgba(0,0,0,.15); }
+      .ad-box .big{ font-size:25px; }
+      .ad-box .small{ font-size:13.5px; }
+
+      .hero-ad .ad-slot{ height:min(46vw,280px); min-height:180px; box-shadow:0 6px 24px rgba(0,0,0,.22); }
+      .hero-ad .big{ font-size:clamp(25px,6vw,44px); }
+      .hero-ad .small{ font-size:clamp(13px,2.6vw,18px); }
+      .hero-ad .cta{ font-size:16px; padding:11px 26px; }
+
+      .ad-video .ad-slot{ height:min(56vw,400px); min-height:200px; background:#000; box-shadow:0 6px 24px rgba(0,0,0,.3); }
+      .ad-video .creative{ background:radial-gradient(circle at 50% 42%, #37474f, #000 78%); }
+      .play-btn{
+        width:72px; height:72px; border-radius:50%; border:none; cursor:pointer;
+        background:var(--red); color:#fff; font-size:29px;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 0 0 8px rgba(230,33,23,.3);
+      }
+      .pulse{ animation:pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
+      .ad-video .big{ font-size:clamp(20px,4.5vw,30px); margin-top:12px; }
+      .progress{ position:absolute; left:0; bottom:0; height:5px; background:var(--red); width:0%; z-index:3; }
+
+      .corner-ad{
+        position:fixed; right:12px; bottom:90px; z-index:60;
+        width:190px; height:150px; display:none;
+        box-shadow:0 8px 28px rgba(0,0,0,.35); border-radius:10px;
+      }
+      .corner-ad .big{ font-size:17px; }
+      .corner-ad .small{ font-size:11.5px; }
+      .corner-ad .cta{ font-size:12px; padding:6px 14px; }
+      @media (min-width:760px){ .corner-ad{ display:block; } }
+
+      .bottom-ad{
+        position:fixed; left:0; right:0; bottom:0; z-index:55;
+        background:var(--bg); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+        box-shadow:0 -3px 14px rgba(0,0,0,.2);
+      }
+      .bottom-ad .ad-slot{ height:56px; max-width:970px; margin:0 auto; }
+      .bottom-ad .big{ font-size:16px; }
+      .bottom-ad .small{ font-size:11.5px; }
+
+      .overlay{
+        position:fixed; inset:0; z-index:100;
+        background:rgba(8,5,0,.78);
+        display:flex; align-items:center; justify-content:center; padding:16px;
+      }
+      .overlay[hidden]{ display:none; }
+      .popup{
+        position:relative; width:min(420px,100%); height:min(480px,78vh);
+        border-radius:14px; overflow:hidden;
+        box-shadow:0 20px 60px rgba(0,0,0,.55);
+      }
+      .popup .big{ font-size:31px; }
+      .popup .small{ font-size:15px; }
+      .popup .cta{ font-size:16px; padding:12px 28px; }
+      .popup .ad-close{ width:44px; height:44px; font-size:20px; }
+      .popup .ad-close:disabled{ opacity:.45; cursor:default; }
+      .count-note{
+        position:absolute; bottom:10px; left:0; right:0; z-index:3;
+        text-align:center; color:#fff; font-size:12.5px; font-weight:600;
+        text-shadow:0 1px 3px rgba(0,0,0,.8);
+      }
+
+      .native-item{
+        position:relative; display:flex; gap:12px; align-items:center;
+        background:var(--panel); border:1.5px dashed var(--yellow); border-radius:10px;
+        padding:12px 14px 12px 12px; text-decoration:none; color:var(--ink); margin:16px 0;
+      }
+      .native-thumb{
+        flex:0 0 72px; width:72px; height:72px; border-radius:8px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:33px; color:#fff;
+      }
+      .native-item h3{ margin:0 0 3px; font-size:16px; line-height:1.3; }
+      .native-item p{ margin:0; font-size:13px; color:var(--muted); line-height:1.45; }
+      .native-badge{
+        display:inline-block; font-size:10px; font-weight:800; letter-spacing:.05em;
+        background:var(--yellow); color:#231600; border-radius:3px; padding:1px 6px; margin-bottom:4px;
+      }
+
+      /* ================= CONTENT ================= */
+      main{ max-width:760px; margin:0 auto; padding:10px 12px 30px; }
+      @media (min-width:900px){ main{ max-width:820px; } }
+
+      h1.page-title{
+        text-align:center; margin:14px 0 2px;
+        font-size:clamp(29px,7vw,48px); font-weight:900; line-height:1.12;
+      }
+      h1.page-title .r{ color:var(--red); }
+      h1.page-title .b{ color:var(--blue); }
+      .page-sub{ text-align:center; margin:0 0 6px; font-weight:600; color:var(--muted); font-size:15px; }
+      .site-stats{ text-align:center; font-size:13px; color:var(--muted); font-weight:600; margin-bottom:2px; }
+
+      .cats{
+        display:flex; gap:8px; overflow-x:auto; padding:10px 2px 4px;
+        scrollbar-width:none; -webkit-overflow-scrolling:touch;
+      }
+      .cats::-webkit-scrollbar{ display:none; }
+      .cat{
+        flex:0 0 auto; border:1.5px solid var(--line); background:var(--panel);
+        color:var(--ink); border-radius:999px; padding:9px 18px; min-height:40px;
+        font-family:inherit; font-weight:700; font-size:14.5px; cursor:pointer;
+      }
+      .cat.active{ background:var(--red); border-color:var(--red); color:#fff; }
+
+      .date-head{
+        display:flex; align-items:center; gap:10px; margin:26px 0 2px;
+      }
+      .date-head .d{
+        background:#111; color:#ffd21f; font-weight:800; font-size:14px;
+        padding:6px 14px; border-radius:999px; white-space:nowrap;
+      }
+      @media (prefers-color-scheme: dark){ .date-head .d{ background:#000; } }
+      .date-head .bar{ flex:1; height:3px; background:var(--yellow); border-radius:2px; }
+      .date-head .cnt{ font-size:12.5px; color:var(--muted); font-weight:700; white-space:nowrap; }
+
+      article.post{
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:16px 16px 12px; margin-top:12px;
+        box-shadow:0 2px 8px rgba(0,0,0,.05);
+      }
+      .post .thumb{
+        height:120px; border-radius:9px; margin:-4px -4px 12px;
+        display:flex; align-items:center; justify-content:center;
+        font-size:52px; color:#fff;
+      }
+      .post-meta{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+      .chip{ font-size:11px; font-weight:800; letter-spacing:.03em; padding:3px 9px; border-radius:999px; color:#fff; }
+      .chip.news{ background:var(--blue); }
+      .chip.story{ background:#7b1fa2; }
+      .chip.fun{ background:#e65100; }
+      .chip.sport{ background:var(--green); }
+      .chip.tech{ background:#00695c; }
+      .chip.life{ background:#ad1457; }
+      .post-meta time{ font-size:12px; color:var(--muted); font-weight:600; }
+      article.post h3{ margin:0 0 7px; font-size:19px; line-height:1.35; font-weight:800; }
+      article.post h3 button{
+        background:none; border:none; padding:0; margin:0; min-height:0;
+        font:inherit; color:inherit; text-align:left; cursor:pointer;
+      }
+      article.post p{ margin:0 0 9px; font-size:15.5px; line-height:1.75; }
+      .read-full{
+        background:var(--blue); color:#fff; border:none; cursor:pointer;
+        font-family:inherit; font-weight:800; font-size:14.5px;
+        padding:10px 20px; border-radius:8px; min-height:42px; margin-top:2px;
+      }
+      .post-foot{ display:flex; gap:8px; border-top:1px dashed var(--line); margin-top:12px; padding-top:8px; }
+      .react{
+        flex:1; background:var(--bg); border:1px solid var(--line); border-radius:8px;
+        font-family:inherit; font-size:14px; font-weight:700; color:var(--ink);
+        padding:9px 4px; min-height:42px; cursor:pointer;
+      }
+      .react.liked{ background:#ffe9e7; border-color:var(--red); color:var(--red); }
+
+      .more-wrap{ text-align:center; margin-top:24px; }
+      .more-btn{
+        background:var(--red); color:#fff; border:none; cursor:pointer;
+        font-family:inherit; font-weight:900; font-size:17px;
+        padding:14px 30px; border-radius:999px; min-height:52px;
+        box-shadow:0 5px 0 #8f0f08;
+      }
+      .more-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #8f0f08; }
+      .more-btn:disabled{ opacity:.6; cursor:default; }
+      footer.site{ text-align:center; color:var(--muted); font-size:13px; padding:26px 12px 8px; line-height:1.7; }
+
+      /* ================= ARTICLE VIEW ================= */
+      #articleView{ display:none; }
+      .back-btn{
+        background:var(--panel); border:1.5px solid var(--line); color:var(--ink);
+        font-family:inherit; font-weight:800; font-size:15px; cursor:pointer;
+        padding:10px 18px; border-radius:999px; min-height:44px; margin:6px 0 12px;
+      }
+      .article-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:18px 16px 14px; box-shadow:0 2px 8px rgba(0,0,0,.05);
+      }
+      .article-card .thumb{
+        height:150px; border-radius:9px; margin:-4px -4px 14px;
+        display:flex; align-items:center; justify-content:center; font-size:64px; color:#fff;
+      }
+      .article-card h2{ margin:0 0 10px; font-size:23px; line-height:1.35; font-weight:900; }
+      .article-card p{ font-size:16.5px; line-height:1.85; margin:0 0 13px; }
+      .related h3{ font-size:18px; margin:22px 0 4px; font-weight:900; }
+      .related-item{
+        display:block; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+        padding:13px 14px; margin-top:10px; text-decoration:none; color:var(--ink); cursor:pointer;
+      }
+      .related-item b{ display:block; font-size:16px; line-height:1.4; margin-bottom:2px; }
+      .related-item span{ font-size:12.5px; color:var(--muted); font-weight:600; }
+    </style>
+    <style>
+      /* ================= PREMIUM POLISH ================= */
+      :root{
+        --gold:#c9a227;
+        --gold-soft:#e9cf7a;
+        --shadow-card:0 1px 2px rgba(26,18,7,.05), 0 10px 30px -12px rgba(26,18,7,.22);
+        --shadow-pop:0 2px 6px rgba(26,18,7,.08), 0 24px 48px -16px rgba(26,18,7,.35);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --shadow-card:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -12px rgba(0,0,0,.6);
+          --shadow-pop:0 2px 6px rgba(0,0,0,.5), 0 24px 48px -16px rgba(0,0,0,.7);
+        }
+      }
+      html{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+      ::selection{ background:var(--gold-soft); color:#231600; }
+      :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:6px; }
+
+      /* Gold hairline under the sticky ad — premium chrome */
+      .top-ad{ border-bottom:2px solid var(--gold); }
+      .top-ad .creative, .bottom-ad .creative{ padding-left:104px; padding-right:44px; }
+
+      /* Masthead */
+      .masthead{
+        margin:10px 0 4px; padding:22px 16px 18px; text-align:center;
+        background:#14100a; border-radius:18px; box-shadow:var(--shadow-pop);
+        border:1px solid #2c2313;
+      }
+      .masthead .brand-mark{
+        display:inline-flex; align-items:center; gap:8px;
+        color:var(--gold-soft); font-size:12px; font-weight:800;
+        letter-spacing:.28em; text-transform:uppercase;
+      }
+      .masthead h1.page-title{ margin:8px 0 4px; color:#fdf6e3; font-size:clamp(32px,7.5vw,54px); letter-spacing:.01em; }
+      .masthead h1.page-title .r{ color:#ff5a4d; }
+      .masthead h1.page-title .b{ color:#6db3ff; }
+      .masthead .page-sub{ color:#cfc3a5; margin:0; }
+      .masthead .site-stats{ color:#9d8f6d; margin:10px 0 0; font-size:12.5px; letter-spacing:.02em; }
+      .masthead .rule{
+        width:64px; height:3px; margin:12px auto 0; border-radius:2px;
+        background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+
+      /* Cards & thumbs */
+      article.post{ border-radius:16px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .post .thumb, .article-card .thumb{ position:relative; box-shadow:inset 0 -30px 40px -20px rgba(0,0,0,.35); }
+      article.post h3 button:hover{ color:var(--blue); }
+      .read-full{ border-radius:999px; padding:10px 22px; box-shadow:0 4px 14px -4px rgba(11,94,215,.55); }
+      .read-full:active{ transform:translateY(1px); }
+      .react{ transition:background .15s ease, border-color .15s ease; }
+      .react:hover{ border-color:var(--gold); }
+
+      /* Category bar */
+      .cats{ position:sticky; top:78px; z-index:40; background:var(--bg); padding-top:12px; margin-top:2px; }
+      .cat{ box-shadow:var(--shadow-card); transition:transform .12s ease; }
+      .cat:active{ transform:scale(.97); }
+
+      /* Date headers */
+      .date-head .d{ background:#14100a; color:var(--gold-soft); letter-spacing:.02em; box-shadow:var(--shadow-card); }
+      .date-head .bar{ background:linear-gradient(90deg, var(--gold), transparent); }
+
+      /* Ads keep their loud promo look, with premium framing */
+      .ad-slot{ box-shadow:var(--shadow-card); }
+      .hero-ad .ad-slot, .ad-video .ad-slot, .popup{ box-shadow:var(--shadow-pop); }
+      .ad-tag{ background:rgba(10,8,4,.85); color:var(--gold-soft); border:1px solid rgba(233,207,122,.45); }
+
+      .article-card{ border-radius:16px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .related-item{ border-radius:12px; box-shadow:var(--shadow-card); border-color:transparent; }
+      .back-btn{ box-shadow:var(--shadow-card); }
+      .more-btn{ letter-spacing:.01em; }
+      footer.site{ border-top:1px solid var(--line); margin-top:10px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ══════════ AD SLOT · POPUP / INTERSTITIAL (পেজ খুললেই আসে) ══════════
+         PopAds popunder কোড চাইলে </body>-র ঠিক আগে বসাও। -->
+    <div class="overlay" id="interstitial" role="dialog" aria-modal="true" aria-label="বিজ্ঞাপন">
+      <div class="popup">
+        <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+        <button class="ad-close" id="interstitialClose" disabled aria-label="বন্ধ করুন">✕</button>
+        <a class="creative c-red" href="#" onclick="return false" data-ad-slot="popup-interstitial">
+          <div class="big">🎉 ৯০% ছাড়!<br />মেগা সেল চলছে</div>
+          <div class="small">আজই শেষ সুযোগ — স্টক শেষ হওয়ার আগেই নিয়ে নাও</div>
+          <span class="cta">এখনই কিনুন</span>
+        </a>
+        <div class="count-note" id="countNote">⏱ ৮ সেকেন্ডে বিজ্ঞাপনটি নিজে নিজে বন্ধ হয়ে যাবে</div>
+      </div>
+    </div>
+
+    <!-- ══════════ AD SLOT · STICKY TOP BANNER ══════════ -->
+    <div class="top-ad">
+      <div class="ad-slot" data-ad-slot="sticky-top">
+        <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+        <a class="creative c-blue" href="#" onclick="return false">
+          <div class="big">📱 মাত্র ৯৯ টাকায় মোবাইল রিচার্জ বোনাস!</div>
+          <div class="small">প্রতিটি রিচার্জে ডাবল ব্যালেন্স — অফার সীমিত সময়ের জন্য</div>
+        </a>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <span>🔥 মেগা সেল ৯০% ছাড় 🔥 ফ্রি ডেলিভারি সারাদেশে 🔥 ক্যাশব্যাক অফার চলছে 🔥 নতুন গেম ডাউনলোড করলেই বোনাস 🔥 অনলাইন কোর্সে ৭০% ছাড় 🔥&nbsp;</span><span>🔥 মেগা সেল ৯০% ছাড় 🔥 ফ্রি ডেলিভারি সারাদেশে 🔥 ক্যাশব্যাক অফার চলছে 🔥 নতুন গেম ডাউনলোড করলেই বোনাস 🔥 অনলাইন কোর্সে ৭০% ছাড় 🔥&nbsp;</span>
+    </div>
+
+    <main>
+      <!-- ============ FEED VIEW ============ -->
+      <div id="feedView">
+        <div class="masthead">
+          <span class="brand-mark">👑 Ad Raja · Premium</span>
+          <h1 class="page-title">বিজ্ঞাপনের <span class="r">রাজা</span> <span class="b">Ad Raja</span></h1>
+          <p class="page-sub">প্রতিদিনের খবর, মজার গল্প আর বিনোদন — সব এক পেজে!</p>
+          <div class="rule"></div>
+          <p class="site-stats" id="siteStats"></p>
+        </div>
+
+        <nav class="cats" aria-label="বিভাগ">
+          <button class="cat active" data-filter="all">সব</button>
+          <button class="cat" data-filter="news">খবর</button>
+          <button class="cat" data-filter="story">গল্প</button>
+          <button class="cat" data-filter="fun">বিনোদন</button>
+          <button class="cat" data-filter="sport">খেলা</button>
+          <button class="cat" data-filter="tech">প্রযুক্তি</button>
+          <button class="cat" data-filter="life">লাইফস্টাইল</button>
+        </nav>
+
+        <!-- ══════════ AD SLOT · HERO BIG BANNER ══════════ -->
+        <section class="hero-ad" style="margin-top:12px">
+          <div class="ad-slot" data-ad-slot="hero">
+            <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+            <button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>
+            <a class="creative c-yellow" href="#" onclick="return false">
+              <div class="big">💰 প্রতিদিন আয় করুন<br />ঘরে বসেই!</div>
+              <div class="small">মোবাইল দিয়েই শুরু করুন — কোনো বিনিয়োগ ছাড়াই</div>
+              <span class="cta">শুরু করুন →</span>
+            </a>
+          </div>
+        </section>
+
+        <div id="feed"></div>
+
+        <div class="more-wrap">
+          <button class="more-btn" id="moreBtn">⬇ আরও পুরনো পোস্ট দেখুন</button>
+        </div>
+
+        <footer class="site">
+          👑 বিজ্ঞাপনের রাজা — Ad Raja<br />
+          প্রতিদিন নতুন খবর, গল্প আর বিনোদনের জন্য আবার আসুন!
+        </footer>
+      </div>
+
+      <!-- ============ ARTICLE VIEW ============ -->
+      <div id="articleView">
+        <button class="back-btn" id="backBtn">⬅ সব পোস্টে ফিরুন</button>
+
+        <!-- ══════════ AD SLOT · ARTICLE TOP BANNER ══════════ -->
+        <section class="ad-wide" style="margin-top:0">
+          <div class="ad-slot" data-ad-slot="article-top">
+            <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+            <button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>
+            <a class="creative c-purple" href="#" onclick="return false">
+              <div class="big">🎓 অনলাইন কোর্সে ৭০% ছাড়</div>
+              <div class="small">ইংরেজি, ফ্রিল্যান্সিং, ডিজাইন — সব কোর্সে</div>
+            </a>
+          </div>
+        </section>
+
+        <div class="article-card">
+          <div class="thumb" id="artThumb">📰</div>
+          <div class="post-meta"><span class="chip" id="artChip">খবর</span><time id="artDate"></time></div>
+          <h2 id="artTitle"></h2>
+          <div id="artBody"></div>
+          <div class="post-foot">
+            <button class="react">❤️ পছন্দ</button>
+            <button class="react">😮 অবাক</button>
+            <button class="react">👍 দারুণ</button>
+          </div>
+        </div>
+
+        <!-- ══════════ AD SLOT · ARTICLE BOTTOM BOX ══════════ -->
+        <section class="ad-box">
+          <div class="ad-slot" data-ad-slot="article-bottom">
+            <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+            <button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>
+            <a class="creative c-green" href="#" onclick="return false">
+              <div class="big">🎮 নতুন গেম এসেছে!</div>
+              <div class="small">ডাউনলোড করলেই ৫০০ কয়েন ফ্রি বোনাস</div>
+              <span class="cta">খেলুন এখনই</span>
+            </a>
+          </div>
+        </section>
+
+        <div class="related">
+          <h3>আরও পড়ুন 👇</h3>
+          <div id="relatedList"></div>
+        </div>
+
+        <!-- ══════════ AD SLOT · ARTICLE END WIDE BANNER ══════════ -->
+        <section class="ad-wide">
+          <div class="ad-slot" data-ad-slot="article-end">
+            <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+            <button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>
+            <a class="creative c-red" href="#" onclick="return false">
+              <div class="big">⚡ ফ্ল্যাশ সেল — মাত্র ২ ঘণ্টা বাকি!</div>
+              <div class="small">সব পণ্যে অর্ধেক দাম, ফ্রি ডেলিভারি সহ</div>
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ══════════ AD SLOT · FLOATING CORNER AD (শুধু ডেস্কটপে) ══════════ -->
+    <div class="corner-ad ad-slot" data-ad-slot="corner">
+      <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+      <button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>
+      <a class="creative c-pink" href="#" onclick="return false">
+        <div class="big">🔥 হট অফার!</div>
+        <div class="small">স্মার্টওয়াচ মাত্র ৯৯৯ টাকায়</div>
+        <span class="cta">দেখুন</span>
+      </a>
+    </div>
+
+    <!-- ══════════ AD SLOT · দ্বিতীয় পপআপ (৩০ সেকেন্ড পর একবার) ══════════ -->
+    <div class="overlay" id="popup2" hidden role="dialog" aria-modal="true" aria-label="বিজ্ঞাপন">
+      <div class="popup">
+        <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+        <button class="ad-close" id="popup2Close" disabled aria-label="বন্ধ করুন">✕</button>
+        <a class="creative c-blue" href="#" onclick="return false" data-ad-slot="popup-2">
+          <div class="big">🎁 তোমার জন্য<br />সারপ্রাইজ গিফট!</div>
+          <div class="small">ক্লিক করলেই জানতে পারবে কী পেয়েছো</div>
+          <span class="cta">গিফট খুলুন</span>
+        </a>
+        <div class="count-note" id="countNote2">⏱ ১৫ সেকেন্ডে বিজ্ঞাপনটি নিজে নিজে বন্ধ হয়ে যাবে</div>
+      </div>
+    </div>
+
+    <!-- ══════════ AD SLOT · STICKY BOTTOM BANNER — সবসময় নিচে থাকে ══════════ -->
+    <div class="bottom-ad">
+      <div class="ad-slot" data-ad-slot="sticky-bottom">
+        <span class="ad-tag">Ad · বিজ্ঞাপন</span>
+        <a class="creative c-orange" href="#" onclick="return false">
+          <div class="big">🚀 স্পিড বুস্টার অ্যাপ — ফোন হবে রকেটের মতো দ্রুত!</div>
+          <div class="small">ফ্রি ডাউনলোড · ১ কোটি+ ব্যবহারকারী</div>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================================================================
+         পোস্টের তালিকা — d = কত দিন আগে প্রকাশিত (0 = আজ)
+         ================================================================ */
+      var POSTS = [
+      /* ---------- আজ ---------- */
+      { c:"news", d:0, tm:"সকাল ৯:১৫", e:"🌧️", th:"c-blue", t:"সকাল থেকে থেমে থেমে বৃষ্টি, অফিসগামীদের ভোগান্তি",
+        l:"ঘুম থেকে উঠেই জানালায় বৃষ্টির শব্দ। আজ সকাল থেকে রাজধানীতে থেমে থেমে বৃষ্টি হচ্ছে, আর তাতেই অফিসগামীদের পড়তে হয়েছে চরম ভোগান্তিতে। রাস্তায় পানি জমে যাওয়ায় অনেক জায়গায় যানবাহন চলাচল ধীর হয়ে পড়েছে।",
+        b:"আবহাওয়া অফিস বলছে, এই বৃষ্টি চলতে পারে বিকেল পর্যন্ত। সবচেয়ে বেশি বৃষ্টি হয়েছে ভোরের দিকে। মতিঝিল, মিরপুর আর উত্তরা এলাকায় জলাবদ্ধতার খবর পাওয়া গেছে।\nরিকশাচালক রফিকুল বলেন, “বৃষ্টি হলে ভাড়া নিয়ে যাত্রীদের সঙ্গে কথা কাটাকাটি হয়, আবার পানিতে রিকশা চালানোও কষ্ট।” অনেকেই আজ দেরি করে অফিসে পৌঁছেছেন।\nকর্তৃপক্ষ বলছে, ড্রেন পরিষ্কারের কাজ চলছে, তবে বৃষ্টি থামলেই পানি নেমে যাবে বলে আশা করা হচ্ছে।" },
+      { c:"fun", d:0, tm:"সকাল ১০:৪০", e:"😂", th:"c-pink", t:"ক্লাসে ঘুমিয়ে পড়া ছাত্রের উত্তর শুনে শিক্ষকও হেসে ফেললেন",
+        l:"গণিত ক্লাস চলছিল। স্যার বোর্ডে অঙ্ক করাচ্ছেন, এমন সময় পেছনের বেঞ্চ থেকে নাক ডাকার শব্দ! ঘুমন্ত ছাত্রকে জাগিয়ে স্যার জিজ্ঞেস করলেন, “বলো তো, ঘুম আর স্বপ্নের মধ্যে পার্থক্য কী?” ছাত্র চোখ মুছতে মুছতে যা বলল, তাতে পুরো ক্লাস হাসিতে ফেটে পড়ল।",
+        b:"ছাত্র বলল, “স্যার, ঘুম হলো যেটা আমি ক্লাসে করি, আর স্বপ্ন হলো যেটা আমি দেখি — পরীক্ষায় পাস করে গেছি!” স্যার প্রথমে গম্ভীর হওয়ার ভান করলেও শেষ পর্যন্ত নিজেও হেসে ফেলেন।\nঘটনাটা ছড়িয়ে পড়েছে স্কুলজুড়ে। সহপাঠীরা বলছে, ছেলেটা পড়ায় মনোযোগ কম দিলেও উপস্থিত বুদ্ধিতে সবার সেরা।\nতবে স্যার শেষে সাবধান করে দিয়েছেন — হাসি ঠিক আছে, কিন্তু ক্লাসে ঘুমানো চলবে না। কাল থেকে পেছনের বেঞ্চে নয়, সামনে বসতে হবে!" },
+      { c:"sport", d:0, tm:"দুপুর ১২:২০", e:"🏏", th:"c-green", t:"শেষ ওভারে দরকার ছিল ৯ রান, তারপর যা হলো!",
+        l:"ম্যাচটা প্রায় হেরেই গিয়েছিল। শেষ ওভারে দরকার ৯ রান, হাতে মাত্র এক উইকেট। গ্যালারির অনেকে তখন বেরিয়ে যাওয়ার প্রস্তুতি নিচ্ছে। কিন্তু ক্রিকেট যে অনিশ্চয়তার খেলা, সেটা আবারও প্রমাণ হলো আজ।",
+        b:"প্রথম বলেই বাউন্ডারি। দ্বিতীয় বলে এক রান। তৃতীয় বলে আবার চার — ম্যাচ টাই! চতুর্থ বলে ব্যাটার সিঙ্গেল নিতেই পুরো মাঠ উল্লাসে ফেটে পড়ল।\nম্যাচ শেষে জয়ী দলের অধিনায়ক বলেন, “আমরা হাল ছাড়িনি। শেষ বল পর্যন্ত বিশ্বাস রেখেছিলাম।” ম্যাচসেরা হয়েছেন সেই তরুণ ব্যাটারই, যিনি চাপের মুখে মাথা ঠান্ডা রেখেছিলেন।\nএই জয়ে পয়েন্ট টেবিলের শীর্ষে উঠে গেল দলটি।" },
+      { c:"tech", d:0, tm:"দুপুর ১:০৫", e:"📱", th:"c-teal", t:"ফোনের চার্জ দ্রুত শেষ হয়ে যাচ্ছে? এই ভুলগুলো করছেন না তো",
+        l:"সকালে ১০০% চার্জ নিয়ে বের হলেন, দুপুর না হতেই ২০%! এই অভিজ্ঞতা এখন প্রায় সবার। কিন্তু জানেন কি, ব্যাটারি দ্রুত শেষ হওয়ার পেছনে বেশিরভাগ সময় দায়ী আমাদের নিজেদেরই কিছু অভ্যাস?",
+        b:"প্রথম ভুল — স্ক্রিনের ব্রাইটনেস সবসময় ফুল রাখা। দ্বিতীয় ভুল — ব্যবহার না করলেও লোকেশন, ব্লুটুথ আর ওয়াই-ফাই একসঙ্গে চালু রাখা। তৃতীয় ভুলটা সবচেয়ে সাধারণ: সারারাত ফোন চার্জে রেখে দেওয়া। এতে ব্যাটারির আয়ু ধীরে ধীরে কমে যায়।\nসমাধান সহজ। ব্রাইটনেস অটো মোডে রাখুন। সেটিংসে গিয়ে দেখুন কোন অ্যাপ সবচেয়ে বেশি ব্যাটারি খাচ্ছে, দরকার না হলে তার ব্যাকগ্রাউন্ড বন্ধ করে দিন।\nআর চার্জ ২০%-এর নিচে নামতে দেবেন না, আবার ৮০-৯০% হলেই খুলে ফেলুন। এই নিয়ম মানলেই ব্যাটারি টিকবে অনেক দিন।" },
+      { c:"life", d:0, tm:"বিকেল ৩:৩০", e:"🍛", th:"c-orange", t:"বিকেলের নাস্তায় মুচমুচে পেঁয়াজু — ঘরেই বানান ঠেলাগাড়ির স্বাদে",
+        l:"বিকেল হলেই মনটা চায় গরম গরম কিছু। আর পেঁয়াজুর কথা মনে পড়লেই জিভে জল আসে। বাইরে থেকে না কিনে ঘরেই বানিয়ে ফেলুন — উপকরণ সব ঘরেই থাকে, সময় লাগবে মাত্র আধঘণ্টা।",
+        b:"ডাল বাটা (খেসারি বা মসুর) নিন এক কাপ। তাতে মেশান কুচি করা পেঁয়াজ, কাঁচা মরিচ, আদা বাটা, হলুদ, লবণ আর এক চিমটি খাবার সোডা। মিশ্রণটা ঘণ্টাখানেক রেখে দিলে পেঁয়াজু হবে আরও মুচমুচে।\nকড়াইয়ে তেল গরম করে ছোট ছোট বড়া ছাড়ুন। মাঝারি আঁচে সোনালি করে ভাজুন। বেশি আঁচ দিলে বাইরে পুড়ে ভেতরে কাঁচা থেকে যাবে — এই ভুলটা অনেকেই করেন।\nগরম গরম পেঁয়াজু, সঙ্গে কাঁচা পেঁয়াজ-শসা আর এক কাপ চা — বিকেলটা জমে যাবে!" },
+      { c:"news", d:0, tm:"বিকেল ৪:১০", e:"🛒", th:"c-blue", t:"বাজারে সবজির দাম কমেছে, তবে বেড়েছে ডিমের দাম",
+        l:"সপ্তাহের মাঝামাঝি বাজারে গিয়ে ক্রেতারা পেলেন মিশ্র অভিজ্ঞতা। শীতের সবজি আসতে শুরু করায় বেশিরভাগ সবজির দাম কেজিতে ১০-২০ টাকা কমেছে। তবে ডিমের দাম ডজনে বেড়েছে ১০ টাকা করে।",
+        b:"কারওয়ান বাজারের বিক্রেতা হাসান আলী বলেন, “সরবরাহ ভালো থাকলে সবজির দাম এমনিতেই কমে। এখন বাঁধাকপি, ফুলকপি প্রচুর আসছে।” অন্যদিকে পাইকাররা বলছেন, খামারে উৎপাদন খরচ বাড়ায় ডিমের দাম বেড়েছে।\nক্রেতা শারমিন আক্তার বলেন, “সবজি সস্তা হয়েছে ভালো কথা, কিন্তু ডিম তো প্রতিদিনের জিনিস। এটার দাম বাড়লে সংসারের হিসাবে চাপ পড়ে।”\nবাজার মনিটরিং টিম জানিয়েছে, তারা নিয়মিত বাজার পরিদর্শন করছে।" },
+      { c:"story", d:0, tm:"সন্ধ্যা ৬:০০", e:"🕯️", th:"c-purple", t:"হারিকেনের আলোয় পড়া সেই ছেলেটা",
+        l:"আমাদের গ্রামে তখন বিদ্যুৎ ছিল না। সন্ধ্যা নামলেই চারদিকে ঘুটঘুটে অন্ধকার। সেই অন্ধকারে হারিকেনের মিটমিটে আলোয় বই খুলে বসত কাশেম। সবাই বলত, এই ছেলের মাথায় নাকি পড়া ছাড়া আর কিছু নেই।",
+        b:"কাশেমের বাবা ছিলেন দিনমজুর। বই কেনার টাকা জোগাড় হতো না সবসময় — পুরনো বইয়ের দোকান থেকে কেনা ছেঁড়া বই দিয়েই চলত পড়া। বৃষ্টির রাতে চাল দিয়ে পানি পড়ত, তবু হারিকেনটা সরিয়ে সে পড়তেই থাকত।\nবছর কয়েক পরের কথা। গ্রামের স্কুলে নতুন শিক্ষক এলেন — সবাই অবাক, ইনি তো সেই কাশেম! এখন সে নিজের গ্রামের ছেলেমেয়েদের পড়ায়।\nকাশেম বলে, “আলো কম ছিল বলে থামিনি। ইচ্ছেটা বড় থাকলে অন্ধকারও পথ দেখায়।”" },
+      { c:"fun", d:0, tm:"সন্ধ্যা ৭:২৫", e:"🐐", th:"c-green", t:"ছাগল ঢুকে পড়ল বিয়ের প্যান্ডেলে, তারপরের কাণ্ড দেখে হাসি থামে না কারো",
+        l:"খাওয়া-দাওয়া চলছিল জমজমাট। হঠাৎ কোথা থেকে একটা ছাগল ঢুকে পড়ল প্যান্ডেলে — সোজা গিয়ে মুখ দিল বরের প্লেটে! মুহূর্তের মধ্যে হইচই পড়ে গেল চারদিকে।",
+        b:"ছাগলটাকে তাড়াতে গিয়ে দুজন প্রায় পিছলে পড়ে যাচ্ছিলেন। শেষে প্যান্ডেলের এক কোনায় তাকে ধরে বেঁধে রাখা হয়। জানা গেল, ছাগলটা পাশের বাড়ির — দড়ি ছিঁড়ে বেরিয়ে এসেছে গন্ধ শুঁকে শুঁকে।\nবরের বাবা হাসতে হাসতে বললেন, “আজকের বিয়েতে অতিথি একজন বাড়তি হলো!” ছাগলের মালিক এসে ক্ষমা চাইলে সবাই তাকেও বসিয়ে খাইয়ে দিল।\nবিয়ে বাড়ির গল্পে এই ছাগল-কাণ্ড এখন এলাকার সবার মুখে মুখে।" },
+      { c:"sport", d:0, tm:"রাত ৯:০০", e:"⚽", th:"c-blue", t:"পাড়ার ফুটবল ফাইনাল: জিতল যারা, মন জিতল সবাই",
+        l:"মাগরিবের পর মাঠে নামল দুই দল। চারপাশে শ'খানেক দর্শক — কারো হাতে চা, কারো হাতে বাদাম। পাড়ার ফুটবল টুর্নামেন্টের ফাইনাল বলে কথা, উত্তেজনা ছিল তুঙ্গে।",
+        b:"প্রথমার্ধে গোল পায় উত্তরপাড়া। দ্বিতীয়ার্ধে সমতা ফেরায় দক্ষিণপাড়া। শেষ পাঁচ মিনিটে দুই দলই আক্রমণে যায়, কিন্তু গোল আর হয়নি। টাইব্রেকারে ৪-৩ গোলে জেতে উত্তরপাড়া।\nসবচেয়ে সুন্দর দৃশ্যটা ছিল খেলা শেষে — হেরে যাওয়া দলের ছেলেরাই আগে এগিয়ে এসে হাত মেলাল, জড়িয়ে ধরল।\nআয়োজক মুরব্বি বললেন, “জেতা-হারা বড় কথা না। এই মিলনমেলাটাই আসল।”" },
+      { c:"tech", d:0, tm:"রাত ১০:১৫", e:"💬", th:"c-teal", t:"হোয়াটসঅ্যাপে এই সেটিংসটা বদলালেই বাঁচবে অনেক ঝামেলা থেকে",
+        l:"অচেনা নম্বর থেকে গ্রুপে যোগ করে দেওয়া, কিংবা না চাইতেই ডাউনলোড হয়ে যাওয়া ছবি-ভিডিওতে গ্যালারি ভরে যাওয়া — এসব ঝামেলায় পড়েননি এমন মানুষ কম। অথচ একটা সেটিংস বদলালেই মুক্তি মেলে অনেকটা।",
+        b:"প্রথমে হোয়াটসঅ্যাপের Settings > Privacy > Groups-এ গিয়ে “My Contacts” সিলেক্ট করুন। এতে অচেনা কেউ সরাসরি গ্রুপে যোগ করতে পারবে না, আগে অনুমতি চাইবে।\nদ্বিতীয়ত, Settings > Storage and Data-তে গিয়ে ছবি-ভিডিওর অটো-ডাউনলোড বন্ধ করে দিন। এতে ডাটাও বাঁচবে, গ্যালারিও পরিষ্কার থাকবে।\nতৃতীয়ত, Two-step verification চালু করুন। অ্যাকাউন্ট হ্যাক হওয়ার ঝুঁকি অনেকটাই কমে যাবে। এই তিনটা কাজ করতে সময় লাগবে বড়জোর পাঁচ মিনিট।" },
+      /* ---------- গতকাল ---------- */
+      { c:"news", d:1, tm:"সকাল ৮:৩০", e:"🚆", th:"c-teal", t:"ট্রেনের টিকিট কাটতে গিয়ে ভোগান্তি, যাত্রীদের ক্ষোভ",
+        l:"ছুটির মৌসুম এলেই ট্রেনের টিকিট যেন সোনার হরিণ। অনলাইনে টিকিট ছাড়ার কয়েক মিনিটের মধ্যেই সব শেষ — এমন অভিযোগ এবারও করেছেন অনেক যাত্রী। কাউন্টারে গিয়েও লম্বা লাইনে দাঁড়িয়ে ফিরতে হয়েছে কাউকে কাউকে।",
+        b:"রেল কর্তৃপক্ষ বলছে, চাহিদার তুলনায় আসন কম থাকায় এই সংকট। তারা যাত্রীদের আগেভাগে টিকিট কাটার পরামর্শ দিয়েছে। এছাড়া কালোবাজারি রোধে নজরদারি বাড়ানো হয়েছে বলেও জানানো হয়।\nযাত্রী মাহমুদ হাসান বলেন, “পরিবার নিয়ে বাড়ি যাব, টিকিট পাচ্ছি না। বাসে যেতে খরচ দ্বিগুণ।”\nআসন্ন ছুটিতে অতিরিক্ত কোচ যোগ করার পরিকল্পনার কথাও জানিয়েছে রেলওয়ে।" },
+      { c:"story", d:1, tm:"সকাল ১১:০০", e:"🌳", th:"c-green", t:"বুড়ো বটগাছটার নিচে বসে থাকা মানুষটা",
+        l:"প্রতিদিন সকাল হলেই দেখা যেত তাকে — বটগাছের নিচে বাঁশের মোড়ায় বসে আছেন বৃদ্ধ জমির উদ্দিন। হাতে তসবিহ, পাশে একটা পুরনো রেডিও। গ্রামের কারো কোনো সমস্যা হলেই প্রথমে আসত তার কাছেই।",
+        b:"জমির চাচার বয়স নব্বই ছাড়িয়েছে। জীবনে দেখেছেন অনেক কিছু — যুদ্ধ, বন্যা, গ্রামে বিদ্যুৎ আসা, পাকা রাস্তা হওয়া। তার গল্প শুনতে বিকেলে জড়ো হতো ছোটরা।\nএকদিন এক ছেলে জিজ্ঞেস করল, “চাচা, এতদিন বেঁচে থেকে কী শিখলেন?” চাচা হেসে বললেন, “শিখেছি — মানুষের উপকারে আসাই আসল সম্পদ। টাকা-পয়সা থাকে না, মানুষের ভালোবাসা থাকে।”\nআজও বটগাছের ছায়ায় তার মোড়াটা রাখা আছে। চাচা না থাকলেও গ্রামের মানুষ মোড়াটা সরায়নি।" },
+      { c:"fun", d:1, tm:"দুপুর ১:৪৫", e:"🍚", th:"c-orange", t:"ভাত রাঁধতে গিয়ে যা করলেন নতুন জামাই, শাশুড়ি হাসবেন না কাঁদবেন বুঝলেন না",
+        l:"নতুন জামাই প্রথমবার শ্বশুরবাড়িতে রান্নাঘরে ঢুকলেন সাহায্য করতে। শাশুড়ি বললেন ভাতটা বসিয়ে দিতে। আধঘণ্টা পর ঢাকনা খুলে দেখা গেল — ভাত নয়, হয়েছে সাদা পায়েসের মতো কিছু একটা!",
+        b:"জানা গেল, জামাই চালের তিনগুণ পানি দিয়েছেন — “ভাত যাতে নরম হয়” সেই যুক্তিতে! শাশুড়ি প্রথমে হতবাক, তারপর হেসেই ফেললেন। বললেন, “বাবা, রান্না শেখা যায়, কিন্তু সাহায্য করার ইচ্ছেটাই আসল।”\nসেদিন দুপুরে সেই “পায়েস-ভাত” দিয়েই সবাই খেল, সঙ্গে ছিল ডিম ভাজি আর ডাল। জামাই লজ্জা পেলেও শ্বশুরবাড়ির সবার মন জয় করে নিলেন সরলতা দিয়ে।\nগল্পটা এখন পরিবারের প্রতিটা আড্ডায় উঠে আসে, আর সবাই মিলে হাসে।" },
+      { c:"life", d:1, tm:"বিকেল ৪:২০", e:"🌱", th:"c-green", t:"বারান্দায় ছোট্ট বাগান: শুরু করুন মাত্র ৩টা গাছ দিয়ে",
+        l:"শহরের ফ্ল্যাটে জায়গা কম, তবু সবুজের ছোঁয়া চান? বারান্দার এক কোনায় মাত্র তিনটা টব দিয়েই শুরু করা যায় ছোট্ট বাগান। খরচও কম, যত্নও সহজ।",
+        b:"শুরুতে বেছে নিন সহজে বাঁচে এমন গাছ — তুলসী, পুদিনা আর অ্যালোভেরা। তিনটাই উপকারী: তুলসী ও পুদিনা রান্নায় আর চায়ে লাগে, অ্যালোভেরা ত্বকের যত্নে।\nটবের নিচে ছিদ্র আছে কিনা দেখে নিন, পানি জমে থাকলে শিকড় পচে যায়। প্রতিদিন সকালে অল্প পানি দিন, সপ্তাহে একদিন টবগুলো রোদে রাখুন।\nমাসখানেক পর দেখবেন, সকালে বারান্দায় গিয়ে সবুজ পাতার দিকে তাকালেই মনটা ভালো হয়ে যাচ্ছে। সেখান থেকে বাগান বড় করা তো সময়ের ব্যাপার।" },
+      { c:"sport", d:1, tm:"সন্ধ্যা ৬:৪৫", e:"🏸", th:"c-purple", t:"শীত এলেই পাড়ায় পাড়ায় ব্যাডমিন্টন — এবারও জমে উঠেছে রাতের খেলা",
+        l:"শীতের সন্ধ্যা মানেই পাড়ার মোড়ে মোড়ে আলো জ্বেলে ব্যাডমিন্টন কোর্ট। স্কুল-কলেজের ছেলেরা তো আছেই, এবার কোর্টে নেমেছেন অফিস ফেরত বড়রাও। রাত ১০টা পর্যন্ত চলে খেলা আর আড্ডা।",
+        b:"স্থানীয় দোকানদার বলেন, শীতের এই দুই মাসে তার চা-বিস্কুটের বিক্রি দ্বিগুণ হয়ে যায় খেলোয়াড় আর দর্শকদের জন্য।\nতবে এলাকাবাসীর একটাই অনুরোধ — রাত বেশি হলে চিৎকার-চেঁচামেচি একটু কম হোক, যাতে আশেপাশের বাসার মানুষের ঘুমের অসুবিধা না হয়।\nআয়োজকরা জানিয়েছেন, মাসের শেষে হবে পাড়া চ্যাম্পিয়নশিপ — জয়ী জুটি পাবে ট্রফি আর সবার জন্য খিচুড়ি ভোজ!" },
+      { c:"tech", d:1, tm:"রাত ৮:১০", e:"🔐", th:"c-blue", t:"“আপনি পুরস্কার জিতেছেন” — এমন মেসেজ পেলেই সাবধান!",
+        l:"মোবাইলে মেসেজ এলো — “অভিনন্দন! আপনি ৫০,০০০ টাকা জিতেছেন। টাকা পেতে এই লিংকে ক্লিক করুন।” লোভে পড়ে ক্লিক করলেই সর্বনাশ। প্রতারক চক্র এভাবেই প্রতিদিন মানুষের টাকা আর অ্যাকাউন্ট হাতিয়ে নিচ্ছে।",
+        b:"মনে রাখবেন — কোনো প্রতিষ্ঠান এভাবে হঠাৎ পুরস্কার দেয় না। ব্যাংক বা মোবাইল ব্যাংকিং কোম্পানি কখনো আপনার পিন, পাসওয়ার্ড বা OTP জানতে চায় না। কেউ চাইলেই বুঝবেন সে প্রতারক।\nএমন মেসেজ পেলে লিংকে ক্লিক না করে মেসেজটা ডিলিট করে দিন। পরিচিত কারো নম্বর থেকে অদ্ভুত মেসেজ এলেও আগে ফোন করে যাচাই করুন — অ্যাকাউন্ট হ্যাক হয়ে থাকতে পারে।\nনিজে সতর্ক থাকুন, পরিবারের বয়স্কদেরও বুঝিয়ে বলুন। সচেতনতাই সবচেয়ে বড় সুরক্ষা।" },
+      { c:"news", d:1, tm:"রাত ৯:৩০", e:"💡", th:"c-yellow", t:"এলাকায় এলাকায় লোডশেডিং কমেছে, স্বস্তিতে বাসিন্দারা",
+        l:"গত কয়েক সপ্তাহের তুলনায় লোডশেডিং অনেকটাই কমে এসেছে। আগে যেখানে দিনে ৩-৪ বার বিদ্যুৎ যেত, এখন যাচ্ছে এক-দুবার। এতে সবচেয়ে বেশি স্বস্তি পেয়েছেন ছাত্রছাত্রী আর ছোট ব্যবসায়ীরা।",
+        b:"পরীক্ষার্থী তানিয়া বলেন, “আগে রাতে পড়তে বসলেই কারেন্ট যেত। এখন অনেকটা স্বাভাবিক। পড়ায় মন বসছে।” দর্জি দোকানের মালিক সেলিম জানান, বিদ্যুৎ থাকায় এখন সময়মতো অর্ডার শেষ করতে পারছেন।\nবিদ্যুৎ বিভাগ বলছে, চাহিদা কমে আসা আর সরবরাহ পরিস্থিতির উন্নতিতে এই স্বস্তি। তবে গরম বাড়লে পরিস্থিতি বদলাতে পারে বলেও সতর্ক করেছেন তারা।\nবাসিন্দাদের আশা, এই ধারা যেন অব্যাহত থাকে।" },
+      { c:"fun", d:1, tm:"রাত ১০:৫০", e:"🎤", th:"c-pink", t:"গানের অনুষ্ঠানে মাইক বন্ধ, তবু গেয়ে গেলেন শিল্পী — ভাইরাল ভিডিও",
+        l:"গ্রামের মেলার মঞ্চে গান গাইছিলেন স্থানীয় শিল্পী। গানের মাঝখানে হঠাৎ বিদ্যুৎ চলে গিয়ে মাইক বন্ধ! দর্শকরা ভেবেছিল অনুষ্ঠান শেষ। কিন্তু শিল্পী মাইক ছাড়াই খালি গলায় গাইতে থাকলেন, আর দর্শকরাও গলা মেলাল।",
+        b:"অন্ধকার মঞ্চে শত শত মানুষের মোবাইলের আলো জ্বলে উঠল। সেই দৃশ্যের ভিডিও এখন সামাজিক মাধ্যমে ঘুরছে — লাখ লাখ মানুষ দেখেছে, মন্তব্যে প্রশংসার বন্যা।\nশিল্পী পরে বলেন, “গান তো মানুষের জন্য। মাইক থাকুক না থাকুক, মানুষ থাকলেই গান হয়।”\nআয়োজকরা জানিয়েছেন, পরের মেলায় তাকে আবার আমন্ত্রণ জানানো হবে — এবার জেনারেটরের ব্যবস্থা রেখেই!" },
+      /* ---------- পরশুদিন ---------- */
+      { c:"life", d:2, tm:"সকাল ৭:৫০", e:"🏃", th:"c-orange", t:"প্রতিদিন ৩০ মিনিট হাঁটলেই শরীরে যা যা বদলায়",
+        l:"জিমে যাওয়ার সময় নেই, টাকাও নেই — তাতে কী? চিকিৎসকরা বলছেন, প্রতিদিন মাত্র আধঘণ্টা হাঁটাই শরীরের জন্য অনেক কিছু করে ফেলতে পারে। ওজন নিয়ন্ত্রণ থেকে ভালো ঘুম — উপকারের তালিকা লম্বা।",
+        b:"গবেষণায় দেখা গেছে, নিয়মিত হাঁটলে হৃদরোগের ঝুঁকি কমে, রক্তে শর্করা নিয়ন্ত্রণে থাকে, হাড় মজবুত হয়। সকালে খোলা বাতাসে হাঁটলে মনটাও থাকে ফুরফুরে সারাদিন।\nশুরুটা কঠিন মনে হলে প্রথম সপ্তাহে ১৫ মিনিট করে হাঁটুন। তারপর ধীরে ধীরে বাড়ান। বন্ধু বা পরিবারের কাউকে সঙ্গে নিলে হাঁটা হয়ে যাবে আড্ডাও।\nএকজোড়া আরামদায়ক জুতা আর ইচ্ছেটুকুই যথেষ্ট — বাকিটা পথ নিজেই শেখাবে।" },
+      { c:"news", d:2, tm:"সকাল ৯:২০", e:"🌾", th:"c-green", t:"মাঠে সোনালি ধান, কৃষকের মুখে হাসি — এবার ফলন ভালো",
+        l:"যেদিকে তাকানো যায়, সোনালি ধানের শীষে ভরে গেছে মাঠ। অনুকূল আবহাওয়া আর সময়মতো বৃষ্টিতে এবার ফলন হয়েছে প্রত্যাশার চেয়ে বেশি। ধান কাটার ধুম পড়েছে গ্রামে গ্রামে।",
+        b:"কৃষক আব্দুল মালেক বলেন, “সার-বীজ সময়মতো পেয়েছি, বৃষ্টিও হয়েছে ঠিক সময়ে। এবার বিঘাপ্রতি ফলন গতবারের চেয়ে বেশি।” তবে তার একটাই চিন্তা — বিক্রির সময় ন্যায্য দাম পাওয়া নিয়ে।\nকৃষি কর্মকর্তারা জানিয়েছেন, ভালো ফলনে চালের বাজার স্থিতিশীল থাকবে বলে আশা করা যায়।\nগ্রামে এখন উৎসবের আমেজ — নতুন ধানের পিঠা-পায়েসের আয়োজন চলছে বাড়ি বাড়ি।" },
+      { c:"fun", d:2, tm:"দুপুর ১২:১০", e:"📚", th:"c-purple", t:"পরীক্ষার হলে ঘুম ভাঙা ছাত্রের কাণ্ডে হাসির রোল",
+        l:"পরীক্ষা চলছে। এক ছাত্র প্রশ্ন পেয়ে লিখতে লিখতে কখন যে টেবিলে মাথা রেখে ঘুমিয়ে পড়েছে, নিজেও জানে না। শিক্ষক এসে ডাকতেই ধড়ফড় করে উঠে সে যা বলল, তাতে গোটা হলঘর হেসে ওঠে।",
+        b:"ছাত্র বলল, “স্যার, আমি ঘুমাইনি — চোখ বন্ধ করে উত্তরগুলো মনে করার চেষ্টা করছিলাম!” শিক্ষক হাসি চেপে বললেন, “তাহলে নাক ডাকাটা কি উত্তরের অংশ ছিল?”\nঘটনা এখানেই শেষ নয়। সেই ছাত্র নাকি সেবার পরীক্ষায় বেশ ভালো নম্বরই পেয়েছিল। বন্ধুরা এখন তাকে ডাকে “ঘুমন্ত টপার” নামে।\nতবে শিক্ষকের পরামর্শ — পরীক্ষার আগের রাতে জেগে না থেকে ভালো করে ঘুমিয়ে আসাই বুদ্ধিমানের কাজ।" },
+      { c:"tech", d:2, tm:"বিকেল ৩:০০", e:"📶", th:"c-blue", t:"মোবাইলের ডাটা বাঁচানোর ৭টা সহজ কৌশল",
+        l:"মাসের মাঝামাঝি যেতেই ডাটা শেষ! ভিডিও অটো-প্লে, অ্যাপের ব্যাকগ্রাউন্ড আপডেট আর হাই-কোয়ালিটি স্ট্রিমিং — এই তিনটাই ডাটা খরচের বড় কারণ। জেনে নিন ডাটা বাঁচানোর সহজ কৌশলগুলো।",
+        b:"এক. ফেসবুক-ইউটিউবে ভিডিও অটো-প্লে বন্ধ করুন। দুই. বাসায় বা অফিসে ওয়াই-ফাই থাকলে ডাটা অফ রাখুন। তিন. অ্যাপগুলোর অটো-আপডেট শুধু ওয়াই-ফাইতে সেট করুন। চার. ভিডিও দেখার সময় কোয়ালিটি 480p রাখলেই বেশিরভাগ কাজ চলে যায়।\nপাঁচ. ডাটা সেভার মোড চালু রাখুন। ছয়. মেসেঞ্জারে ছবি পাঠানোর আগে সাইজ কমিয়ে নিন। সাত. মাসের শুরুতে একটা ডাটা লিমিট সেট করে দিন — সীমা পেরোলেই ফোন নিজে সতর্ক করবে।\nএই অভ্যাসগুলো করলেই দেখবেন, একই প্যাকে চলছে অনেক বেশি দিন।" },
+      { c:"sport", d:2, tm:"সন্ধ্যা ৬:৩০", e:"🏏", th:"c-green", t:"স্কুল ক্রিকেটে ১১ বছরের ছেলের সেঞ্চুরি, সবাই অবাক",
+        l:"ব্যাট হাতে নেমে একের পর এক বাউন্ডারি — মাত্র ১১ বছর বয়সী ছেলেটা করে ফেলল সেঞ্চুরি! স্কুল ক্রিকেট টুর্নামেন্টের এই ম্যাচ দেখতে মাঠে ভিড় করেছিল শত শত মানুষ।",
+        b:"৫২ বলে ১০৩ রান — তার ইনিংসে ছিল ১৪টা চার আর ৩টা ছক্কা। কোচ বলেন, “ওর টাইমিং অসাধারণ। সবচেয়ে বড় কথা, চাপের মুখেও শান্ত থাকে।”\nছেলেটির বাবা একজন রিকশাচালক। ম্যাচ শেষে ছেলেকে জড়িয়ে ধরে তিনি বলেন, “আমি পড়াতে পারিনি বেশি, কিন্তু ওর স্বপ্নে কখনো বাধা দিইনি।”\nস্কুল কর্তৃপক্ষ জানিয়েছে, তার পড়াশোনার পাশাপাশি খেলার সব খরচ এখন স্কুলই বহন করবে।" },
+      { c:"story", d:2, tm:"রাত ৮:০০", e:"✉️", th:"c-pink", t:"ডাকপিয়নের ঝোলায় শেষ চিঠি",
+        l:"মোবাইলের যুগে চিঠি প্রায় হারিয়েই গেছে। কিন্তু পিয়ন সিরাজুল ইসলামের ঝোলায় সেদিন ছিল একটা চিঠি — ত্রিশ বছর আগের ঠিকানায় লেখা, ঘুরতে ঘুরতে এতদিনে এসে পৌঁছেছে।",
+        b:"চিঠিটা লিখেছিলেন এক মা, বিদেশে থাকা ছেলেকে। ঠিকানা বদলে যাওয়ায় চিঠি পৌঁছায়নি কখনো। মা মারা গেছেন অনেক আগেই। সিরাজুল অনেক খুঁজে ছেলের পরিবারের হাতে চিঠিটা পৌঁছে দিলেন।\nচিঠি পড়ে কাঁদতে কাঁদতে ছেলে বললেন, “মায়ের হাতের লেখা শেষবারের মতো দেখলাম। এই কাগজটার দাম আমার কাছে সব সম্পত্তির চেয়ে বেশি।”\nসিরাজুল বলেন, “৪০ বছর চাকরি করলাম। চিঠি কমে গেছে, কিন্তু কিছু চিঠির ওজন কোনোদিন কমে না।”" },
+      { c:"life", d:2, tm:"রাত ৯:৪৫", e:"🍲", th:"c-orange", t:"শীতের সকালে খেজুরের রস আর ভাপা পিঠা — গ্রামের সেই স্বাদ",
+        l:"কুয়াশাঢাকা ভোরে গাছি যখন কলসি ভরা খেজুরের রস নামিয়ে আনেন, সেই দৃশ্যটাই একটা উৎসব। আর সেই রস দিয়ে বানানো ভাপা পিঠা — শীতের সকালের সেরা উপহার।",
+        b:"ভাপা পিঠা বানানো সহজ হলেও কৌশল আছে। চালের গুঁড়া ভালো করে চেলে নিতে হয়, গুড় হতে হয় খাঁটি। মাটির হাঁড়ির ভাপে পিঠা ফুলে উঠলে নারকেল কোরানো ছড়িয়ে দিলেই তৈরি।\nশহরে এখন অনেক দোকানে ভাপা পিঠা পাওয়া যায়, তবে গ্রামের উঠোনে বসে ধোঁয়া ওঠা পিঠা খাওয়ার মজাই আলাদা।\nশীত চলে যাওয়ার আগেই একবার গ্রামে ঘুরে আসুন — রস আর পিঠার জন্য হলেও।" },
+      { c:"news", d:2, tm:"রাত ১১:০০", e:"🏥", th:"c-red", t:"উপজেলা হাসপাতালে নতুন ভবন, রোগীদের স্বস্তি",
+        l:"দীর্ঘ অপেক্ষার পর উপজেলা হাসপাতালে চালু হলো নতুন ভবন। এখন থেকে এক ছাদের নিচেই মিলবে জরুরি বিভাগ, পরীক্ষা-নিরীক্ষা আর ওয়ার্ডের সুবিধা। উদ্বোধনের দিন থেকেই ভিড় করছেন রোগীরা।",
+        b:"আগে ছোট্ট পুরনো ভবনে বারান্দায় শুয়ে চিকিৎসা নিতে হতো অনেককে। নতুন ভবনে শয্যা বেড়েছে প্রায় দ্বিগুণ। স্থানীয় বাসিন্দা রহিমা বেগম বলেন, “আগে সামান্য পরীক্ষার জন্যও জেলা শহরে যেতে হতো। এখন অনেক সুবিধা হবে।”\nহাসপাতাল কর্তৃপক্ষ জানিয়েছে, ধীরে ধীরে আরও চিকিৎসক ও যন্ত্রপাতি যোগ হবে।\nএলাকাবাসীর আশা, সেবার মান যেন ভবনের মতোই উজ্জ্বল থাকে।" },
+      /* ---------- ৩ দিন আগে ---------- */
+      { c:"fun", d:3, tm:"সকাল ১০:০০", e:"🎂", th:"c-pink", t:"জন্মদিনের কেক কাটতে গিয়ে ফুঁ দেওয়ার বদলে যা হলো!",
+        l:"পাঁচ বছরের ছোট্ট আরিফের জন্মদিন। মোমবাতি জ্বালানো হলো, সবাই গাইল গান। এবার ফুঁ দেওয়ার পালা — আরিফ ফুঁ না দিয়ে এমন কাণ্ড করল যে হাসতে হাসতে সবার চোখে পানি!",
+        b:"সে ফুঁ দেওয়ার বদলে দুই হাতে মোমবাতিগুলো একে একে তুলে ফুঁ দিয়ে নেভাতে লাগল — যেন লাইট নেভাচ্ছে! তার যুক্তি, “ফুঁ দিলে ধোঁয়া চোখে যায়!”\nভিডিওটা পরিবারের গ্রুপ থেকে ছড়িয়ে পড়ে আত্মীয়দের মধ্যে। সবাই বলছে, এই বুদ্ধি বড়দের মাথায়ও আসত না।\nকেক কাটা শেষে আরিফ ঘোষণা দিল — পরের জন্মদিনে সে নিজেই কেক বানাবে। দেখা যাক!" },
+      { c:"tech", d:3, tm:"দুপুর ১:১৫", e:"📸", th:"c-purple", t:"মোবাইলে ভালো ছবি তোলার ৫টা গোপন কৌশল",
+        l:"দামি ফোন না হলেও ভালো ছবি তোলা যায় — শুধু জানতে হয় কৌশলগুলো। পেশাদার ফটোগ্রাফারদের এই সহজ টিপসগুলো মানলেই আপনার ছবি হবে চোখে পড়ার মতো।",
+        b:"এক. ছবি তোলার আগে লেন্সটা নরম কাপড় দিয়ে মুছে নিন — এটাই সবচেয়ে অবহেলিত কিন্তু কার্যকর টিপস। দুই. গ্রিড লাইন চালু করে “রুল অব থার্ডস” মেনে সাবজেক্ট বসান। তিন. দুপুরের কড়া রোদের বদলে সকাল বা বিকেলের নরম আলোতে ছবি তুলুন।\nচার. জুম না করে নিজে এগিয়ে যান। পাঁচ. একই দৃশ্যের ৪-৫টা ছবি তুলুন, সেরাটা রেখে বাকি মুছে দিন।\nমনে রাখবেন, ভালো ছবি মানে দামি ক্যামেরা নয় — ভালো চোখ আর একটু ধৈর্য।" },
+      { c:"news", d:3, tm:"বিকেল ৪:৩০", e:"📖", th:"c-blue", t:"গ্রামের পাঠাগারে বই পড়ার ভিড় বাড়ছে, খুশি উদ্যোক্তারা",
+        l:"মোবাইলের যুগে বই পড়া কমে যাচ্ছে — এই ধারণা ভুল প্রমাণ করছে গ্রামের এই ছোট্ট পাঠাগার। বিকেল হলেই স্কুল-কলেজের ছেলেমেয়েদের ভিড় লেগে যায় এখানে। সদস্য সংখ্যা এখন তিন শতাধিক।",
+        b:"পাঠাগারটি চালু করেছিলেন অবসরপ্রাপ্ত শিক্ষক নুরুল ইসলাম, নিজের জমানো বই দিয়ে। এখন গ্রামের অনেকেই বই দান করছেন। গল্প, উপন্যাস, ইতিহাস থেকে শুরু করে চাকরির প্রস্তুতির বই — সবই আছে।\nনিয়মিত পাঠক কলেজছাত্রী মিম বলেন, “এখানে এসে পড়লে মনোযোগ থাকে। বাড়িতে মোবাইলের টান বেশি।”\nউদ্যোক্তারা এখন একটা ছোট্ট পড়ার ঘর বড় করার পরিকল্পনা করছেন।" },
+      { c:"sport", d:3, tm:"সন্ধ্যা ৭:০০", e:"🏃", th:"c-teal", t:"ভোরে দৌড় প্রতিযোগিতায় জিতলেন ৬২ বছরের বৃদ্ধ!",
+        l:"যুবকদের হারিয়ে ম্যারাথনের স্থানীয় আসরে প্রথম হলেন ৬২ বছর বয়সী হাবিবুর রহমান! প্রতিদিন ভোরে ৫ কিলোমিটার দৌড়ানোই তার রহস্য। তার ফিনিশিং দেখে হাততালিতে মুখর হয়ে ওঠে মাঠ।",
+        b:"হাবিবুর বলেন, “বয়স একটা সংখ্যা মাত্র। আমি ৪০ বছর বয়স থেকে দৌড়াই। অসুখ-বিসুখ আমাকে ছুঁতে পারে না সহজে।” তার ছেলেরাও এখন তার সঙ্গে দৌড়াতে শুরু করেছে।\nআয়োজকরা তাকে বিশেষ সম্মাননা দিয়েছেন। অনুষ্ঠানে তিনি তরুণদের উদ্দেশে বলেন, “মোবাইলটা এক ঘণ্টা কম চালাও, মাঠে এক ঘণ্টা বেশি থাকো — জীবন বদলে যাবে।”\nতার এই জয় এখন এলাকার তরুণদের কাছে অনুপ্রেরণা।" },
+      { c:"story", d:3, tm:"রাত ৮:৩০", e:"🚣", th:"c-blue", t:"নৌকার মাঝি ও হারিয়ে যাওয়া যাত্রী",
+        l:"সন্ধ্যার শেষ খেয়া। মাঝি করিম নৌকা ঘাটে ভেড়াতে যাবেন, এমন সময় দূর থেকে ছুটে এল এক যুবক — “চাচা, একটু দাঁড়ান! বাড়িতে মা অসুস্থ, আজ রাতেই পৌঁছাতে হবে।”",
+        b:"নদীতে তখন স্রোত বেড়েছে, আকাশে মেঘ। অন্য কেউ হলে হয়তো ফিরিয়ে দিত। কিন্তু করিম নৌকা ঘোরালেন। দেড় ঘণ্টার পথ পাড়ি দিয়ে যুবককে পৌঁছে দিলেন ওপারে। ভাড়া নিতে চাননি, যুবক জোর করে হাতে গুঁজে দিল কিছু টাকা।\nবছর দুয়েক পরের কথা। করিমের নিজের মেয়ের বিয়ে — খরচ জোগাড় করতে হিমশিম। হঠাৎ একদিন সেই যুবক এসে হাজির, এখন সে শহরে চাকরি করে। বিয়ের পুরো খরচের অর্ধেক সে দিয়ে গেল চুপচাপ।\nকরিম আজও বলেন, “নদীতে ভাসিয়ে দেওয়া ভালোবাসা, কোনো না কোনো ঘাটে ফিরে আসেই।”" },
+      { c:"life", d:3, tm:"রাত ৯:২০", e:"🧹", th:"c-yellow", t:"ছুটির দিনে ঘর গোছানোর সহজ পরিকল্পনা — মাত্র ১ ঘণ্টায়",
+        l:"ঘর অগোছালো দেখলে মনটাও অগোছালো লাগে। কিন্তু পুরো দিন ধরে পরিষ্কার করার সময় কোথায়? এই এক ঘণ্টার পরিকল্পনায় পুরো বাসা হবে ঝকঝকে — শুধু ধাপে ধাপে এগোতে হবে।",
+        b:"প্রথম ১৫ মিনিট: সব জিনিস জায়গামতো তুলে রাখুন — মেঝে আর টেবিল খালি করুন। পরের ১৫ মিনিট: ঝাড়ু আর মোছা। তারপর ১৫ মিনিট: রান্নাঘর আর বাথরুমে মনোযোগ দিন। শেষ ১৫ মিনিট: আবর্জনা বের করে দিন, বিছানা গুছিয়ে ফেলুন।\nটাইমার ধরে কাজ করলে মনোযোগ থাকে, আর গান চালিয়ে নিলে কাজটা বিরক্তিকরও লাগে না।\nপরিবারের সবাই মিলে ভাগ করে নিলে সময় লাগবে আরও কম।" },
+      { c:"fun", d:3, tm:"রাত ১০:৪০", e:"🐓", th:"c-red", t:"মোরগের ডাকে ঘুম ভাঙা গ্রামে এলো অদ্ভুত প্রতিযোগিতা",
+        l:"কার মোরগ সবচেয়ে জোরে আর সুরেলা ডাকতে পারে — এই নিয়ে গ্রামে বসল অদ্ভুত প্রতিযোগিতা! ভোর পাঁচটায় মাঠে জড়ো হলো বিশজন প্রতিযোগী, তাদের মোরগ নিয়ে।",
+        b:"বিচারক ছিলেন গ্রামের সবচেয়ে বুড়ো মানুষটি। একে একে মোরগেরা ডাক দিল। জিতল কালামের লাল মোরগটা — তার ডাক শুনে নাকি পাশের গ্রাম থেকেও লোক জেগে উঠেছে!\nপুরস্কার ছিল এক বস্তা ধান আর “সেরা মোরগ” এর সনদ। হেরে যাওয়া মোরগের মালিকরাও হাসিমুখে বললেন, পরের বছর আবার হবে।\nএমন মজার আয়োজন দেখতে আশেপাশের গ্রাম থেকেও মানুষ এসেছিল ভিড় করে।" },
+      /* ---------- ৪ দিন আগে ---------- */
+      { c:"news", d:4, tm:"সকাল ৯:০০", e:"🚍", th:"c-teal", t:"নতুন রুটে বাস চালু, কমবে যাত্রীদের দুর্ভোগ",
+        l:"অনেকদিনের দাবির মুখে অবশেষে নতুন রুটে বাস চালু হলো। সকাল থেকে রাত পর্যন্ত প্রতি ১৫ মিনিট অন্তর বাস চলবে। প্রথম দিনেই যাত্রীদের উচ্ছ্বাস ছিল চোখে পড়ার মতো।",
+        b:"এলাকার বাসিন্দা কলেজ শিক্ষক ফারুক সাহেব বলেন, “আগে দুইবার বাহন বদলে অফিসে যেতে হতো। এখন এক বাসেই যাওয়া যাবে। সময়ও বাঁচবে, খরচও।”\nপরিবহন কর্তৃপক্ষ জানিয়েছে, যাত্রী চাহিদা দেখে বাসের সংখ্যা আরও বাড়ানো হতে পারে।" },
+      { c:"fun", d:4, tm:"দুপুর ১২:৩০", e:"🎓", th:"c-purple", t:"ভাইভা বোর্ডে ছাত্রের উত্তরে হেসে গড়াগড়ি শিক্ষকরা",
+        l:"মৌখিক পরীক্ষায় শিক্ষক প্রশ্ন করলেন, “বলো তো, পৃথিবীর সবচেয়ে কঠিন কাজ কোনটা?” ছাত্র এক সেকেন্ডও না ভেবে যে উত্তর দিল, তাতে পুরো বোর্ড হাসিতে ভেঙে পড়ল।",
+        b:"ছাত্রের উত্তর: “স্যার, সকালে মায়ের ডাকে একবারে ঘুম থেকে ওঠা!” শিক্ষকরা হাসতে হাসতে বললেন, এই উত্তরে নম্বর কাটার কোনো উপায় নেই।\nছাত্রটি পরে জানায়, সে ভাইভায় বেশ ভালো করেছে। তার মতে, আত্মবিশ্বাস আর হাসিমুখ — এই দুটোই ভাইভার আসল প্রস্তুতি।" },
+      { c:"life", d:4, tm:"বিকেল ৩:১৫", e:"💧", th:"c-blue", t:"শীতে ত্বক শুষ্ক হয়ে যাচ্ছে? ঘরোয়া যত্নেই মিলবে সমাধান",
+        l:"শীত এলেই ত্বক টানটান, খসখসে। দামি ক্রিম না কিনেও ঘরোয়া উপায়ে ত্বকের যত্ন নেওয়া যায় — দরকার শুধু নিয়মিত অভ্যাস।",
+        b:"গোসলের পর ভেজা ত্বকেই নারকেল তেল বা ময়েশ্চারাইজার লাগান — আর্দ্রতা আটকে থাকে বেশিক্ষণ। গরম পানিতে বেশি সময় গোসল করবেন না, এতে ত্বকের প্রাকৃতিক তেল ধুয়ে যায়।\nদিনে অন্তত দেড়-দুই লিটার পানি পান করুন। শীতে তৃষ্ণা কম লাগে বলে অনেকেই পানি কম খান — এটাই শুষ্কতার বড় কারণ।" },
+      { c:"sport", d:4, tm:"সন্ধ্যা ৬:১০", e:"🏐", th:"c-orange", t:"ভলিবল টুর্নামেন্টে মেয়েদের দলের দাপট, দর্শকদের মুগ্ধতা",
+        l:"জেলা ভলিবল টুর্নামেন্টে এবার সবচেয়ে বেশি আলোচনায় মেয়েদের দলটি। টানা তিন ম্যাচ জিতে তারা উঠে গেছে সেমিফাইনালে। তাদের সার্ভ আর স্ম্যাশ দেখে মুগ্ধ দর্শকরা।",
+        b:"দলের অধিনায়ক বলেন, “আমরা স্কুলের পর প্রতিদিন দুই ঘণ্টা অনুশীলন করি। বাড়ি থেকে প্রথমে আপত্তি ছিল, এখন সবাই গর্ব করে।”\nকোচ জানিয়েছেন, জেলা পর্যায়ে ভালো করলে জাতীয় দলের ট্রায়ালের সুযোগ আসতে পারে। এলাকার ছোট মেয়েরা এখন তাদের দেখেই খেলায় আগ্রহী হচ্ছে।" },
+      { c:"story", d:4, tm:"রাত ৮:২০", e:"🐈", th:"c-pink", t:"দোকানের বিড়ালটা যেভাবে সবার প্রিয় হয়ে উঠল",
+        l:"মুদি দোকানের এক কোনায় শুয়ে থাকে কমলা রঙের বিড়ালটা। নাম মিনি। দোকানদার রতন বাবু বলেন, মিনি এসেছিল এক বৃষ্টির রাতে — তারপর আর যায়নি।",
+        b:"মিনি এখন দোকানের অংশ। ক্রেতারা আসে, কেনাকাটার পাশাপাশি মিনির সঙ্গে একটু খেলেও যায়। বাচ্চারা তো দোকানে ঢুকেই আগে মিনিকে খোঁজে।\nরতন বাবুর কথা, “ও আসার পর থেকে দোকানে ইঁদুরের উপদ্রব কমেছে ঠিকই, কিন্তু তার চেয়ে বড় কথা — দোকানটায় একটা প্রাণ এসেছে।”\nমিনির জন্য দোকানের সামনে ছোট্ট একটা বাক্সে দুধ রাখা থাকে প্রতিদিন।" },
+      { c:"tech", d:4, tm:"রাত ৯:৩০", e:"⌨️", th:"c-teal", t:"টাইপিং গতি বাড়াতে চান? প্রতিদিন ১০ মিনিটের অনুশীলনী",
+        l:"চাকরি হোক বা পড়াশোনা — দ্রুত টাইপ করতে পারাটা এখন বড় দক্ষতা। অথচ বেশিরভাগ মানুষ দুই আঙুলে টাইপ করে সময় নষ্ট করেন। মাত্র ১০ মিনিটের দৈনিক অনুশীলনেই বদলে যেতে পারে গতি।",
+        b:"শুরুতে হোম রো-তে আঙুল রাখার নিয়ম শিখুন — বাম হাতে ASDF, ডান হাতে JKL;। প্রথম সপ্তাহে গতি নিয়ে ভাববেন না, শুধু সঠিক আঙুলে সঠিক কী চাপার অভ্যাস করুন।\nঅনলাইনে অনেক ফ্রি টাইপিং অনুশীলনীর ওয়েবসাইট আছে। প্রতিদিন সকালে ১০ মিনিট করে এক মাস অনুশীলন করলেই গতি বাড়বে দ্বিগুণের বেশি।\nভুল হলেও পেছনে যাবেন না বারবার — আগে এগিয়ে যান, নির্ভুলতা নিজে নিজেই আসবে।" },
+      { c:"news", d:4, tm:"রাত ১০:৫৫", e:"🌉", th:"c-blue", t:"পুরনো সেতুর সংস্কার শুরু, বিকল্প পথে চলাচলের অনুরোধ",
+        l:"দীর্ঘদিনের পুরনো সেতুটির সংস্কার কাজ শুরু হয়েছে। আগামী দুই মাস সেতু দিয়ে ভারী যানবাহন চলাচল বন্ধ থাকবে। এতে কিছুটা ভোগান্তি হলেও এলাকাবাসী খুশি — সেতুটা নিয়ে দুশ্চিন্তা ছিল অনেকদিনের।",
+        b:"প্রকৌশলীরা জানিয়েছেন, সংস্কার শেষে সেতুর ভারবহন ক্ষমতা আগের চেয়ে অনেক বাড়বে। ছোট যানবাহন ও পথচারীদের জন্য পাশে অস্থায়ী পথ রাখা হয়েছে।\nস্থানীয় ব্যবসায়ীরা বলছেন, সাময়িক কষ্ট হলেও দীর্ঘমেয়াদে উপকার সবার। কর্তৃপক্ষ নির্ধারিত সময়ের আগেই কাজ শেষ করার চেষ্টা করছে।" },
+      /* ---------- ৫ দিন আগে ---------- */
+      { c:"life", d:5, tm:"সকাল ৮:১০", e:"☕", th:"c-orange", t:"সকালে খালি পেটে চা খাওয়া কি ঠিক? যা বলছেন বিশেষজ্ঞরা",
+        l:"ঘুম থেকে উঠেই এক কাপ চা — অনেকের দিনই শুরু হয় এভাবে। কিন্তু খালি পেটে চা খাওয়া নিয়ে মতভেদ আছে অনেক। বিশেষজ্ঞরা কী বলছেন, জেনে নিন।",
+        b:"পুষ্টিবিদদের মতে, খালি পেটে কড়া চা খেলে অ্যাসিডিটি বাড়তে পারে, কারো কারো বুক জ্বালা বা গ্যাসের সমস্যা হয়। তার বদলে ঘুম থেকে উঠে আগে এক গ্লাস পানি খান, হালকা কিছু খেয়ে তারপর চা পান করুন।\nতবে মাঝে মাঝে খেলে বড় ক্ষতি নেই — সমস্যা হয় প্রতিদিনের অভ্যাস হলে। চায়ে আদা বা এলাচ দিলে হজমেও সাহায্য হয়।\nমূল কথা, শরীরের সংকেত শুনুন। অস্বস্তি হলে অভ্যাসটা বদলান।" },
+      { c:"fun", d:5, tm:"দুপুর ১:০০", e:"🧮", th:"c-yellow", t:"হিসাব মেলাতে গিয়ে দোকানদারের কাণ্ড, কাস্টমাররাও হাসল",
+        l:"দোকানে ভিড়। হিসাব মেলাতে গিয়ে দোকানদার দেখলেন ১০ টাকা কম। ক্যালকুলেটর, খাতা — সব ঘেঁটেও মিলছে না। শেষে যে কারণ বের হলো, তাতে দোকানজুড়ে হাসির ঝড়!",
+        b:"দেখা গেল, ১০ টাকার নোটটা আটকে আছে ক্যালকুলেটরের নিচেই! দোকানদার নিজেই হাসতে হাসতে বললেন, “যন্ত্রের নিচে টাকা রেখে সারা দোকান খুঁজলাম!”\nকাস্টমারদের একজন বললেন, “এরকম হয় সবারই — চশমা মাথায় রেখে চশমা খোঁজার মতো।”\nঘটনাটা ছোট, কিন্তু দুপুরের ক্লান্ত ভিড়ে সবার মুখে হাসি ফুটিয়ে দিল।" },
+      { c:"sport", d:5, tm:"বিকেল ৪:৪০", e:"🏏", th:"c-green", t:"টি-টোয়েন্টিতে অভিষেকেই ঝড় তোলা ইনিংস তরুণ ব্যাটারের",
+        l:"অভিষেক ম্যাচে এমন ইনিংস কমই দেখা যায়। ২৮ বলে ৬৪ রান — চার-ছক্কার ফুলঝুরি ছুটিয়ে দর্শকদের মন জয় করে নিলেন তরুণ এই ব্যাটার।",
+        b:"তার ইনিংসের সবচেয়ে আকর্ষণীয় দিক ছিল ভয়ডরহীন ব্যাটিং। সিনিয়র এক সতীর্থ বলেন, “ওর চোখে কোনো চাপ দেখিনি। যেন পাড়ার মাঠে খেলছে।”\nবিশেষজ্ঞরা বলছেন, ধারাবাহিকতা ধরে রাখতে পারলে এই তরুণই হতে পারেন দলের ভবিষ্যৎ সম্পদ। তবে এক ম্যাচ দিয়েই বিচার না করে তাকে সময় দেওয়ার কথাও বলেছেন তারা।" },
+      { c:"news", d:5, tm:"সন্ধ্যা ৬:২০", e:"🎓", th:"c-blue", t:"এসএসসি পরীক্ষার প্রস্তুতি: শিক্ষকদের শেষ মুহূর্তের পরামর্শ",
+        l:"পরীক্ষা দরজায় কড়া নাড়ছে। এই সময়ে নতুন কিছু পড়ার চেয়ে রিভিশনেই জোর দেওয়ার পরামর্শ দিচ্ছেন অভিজ্ঞ শিক্ষকরা। পাশাপাশি ঘুম আর খাওয়ার দিকেও নজর রাখতে বলছেন তারা।",
+        b:"একজন প্রধান শিক্ষক বলেন, “শেষ সপ্তাহে শিক্ষার্থীরা আতঙ্কে বেশি পড়তে গিয়ে সব গুলিয়ে ফেলে। তার চেয়ে পুরনো পড়া ঝালাই করা, মডেল টেস্ট দেওয়া আর সময় ধরে লেখার অভ্যাস — এই তিনটাই কাজে দেয় বেশি।”\nঅভিভাবকদের উদ্দেশে তিনি বলেন, সন্তানকে চাপ না দিয়ে পাশে থাকুন। পরীক্ষার আগের রাতে তাড়াতাড়ি ঘুমাতে পাঠান।\nশিক্ষার্থীদের জন্য শুভকামনা জানিয়েছেন সবাই।" },
+      { c:"story", d:5, tm:"রাত ৮:৪৫", e:"🪔", th:"c-purple", t:"ঠাকুরমার গল্পের ঝুলি থেকে: চালাক শিয়ালের শেষ শিক্ষা",
+        l:"এক ছিল চালাক শিয়াল। সারা বন তার বুদ্ধির গল্পে মুখর। কিন্তু একবার তার অতি চালাকিই তার জন্য বিপদ ডেকে আনল — ঠাকুরমার বলা এই গল্পটা আজও মনে পড়ে।",
+        b:"শিয়াল প্রতিদিন কৃষকের বাগান থেকে শসা চুরি করত। কৃষক ফাঁদ পাতলেন — বাগানের মাঝখানে রাখলেন মধু মাখানো বড় একটা কুমড়ো। শিয়াল লোভে পড়ে কুমড়োয় মুখ দিতেই আটকে গেল তার মাথা!\nঅনেক কষ্টে মাথা ছাড়িয়ে শিয়াল বলল, “বুদ্ধি ভালো, কিন্তু লোভের কাছে বুদ্ধিও হেরে যায়।” সেদিন থেকে সে আর চুরি করেনি — বনের পাশে পড়ে থাকা ফল খেয়েই দিন কাটাত।\nঠাকুরমা গল্প শেষ করে বলতেন, “চালাকি দিয়ে পেট ভরে না রে, সৎ পথেই শান্তি।”" },
+      { c:"tech", d:5, tm:"রাত ১০:০৫", e:"💻", th:"c-teal", t:"পুরনো ল্যাপটপ স্লো? নতুন কেনার আগে এই কাজগুলো করে দেখুন",
+        l:"ল্যাপটপ খুলতেই পাঁচ মিনিট, ব্রাউজার খুলতে আরও দুই মিনিট — এই যন্ত্রণা অনেকেরই। তবে নতুন ল্যাপটপ কেনার আগে কয়েকটা সহজ কাজে পুরনোটাই হয়ে উঠতে পারে অনেকটা দ্রুত।",
+        b:"প্রথমে স্টার্টআপ প্রোগ্রামগুলো দেখুন — অপ্রয়োজনীয় সফটওয়্যার বুটের সময় চালু হয়ে গতি কমায়। দ্বিতীয়ত, হার্ডডিস্কের বদলে SSD লাগালে পুরনো ল্যাপটপেও আসে নতুনের মতো গতি — এটাই সবচেয়ে কার্যকর আপগ্রেড।\nতৃতীয়ত, RAM বাড়ানো সম্ভব হলে বাড়িয়ে নিন। চতুর্থত, ডেস্কটপে ফাইলের পাহাড় জমাবেন না।\nএই কাজগুলোর খরচ নতুন ল্যাপটপের দশ ভাগের এক ভাগও নয়।" },
+      /* ---------- ৬ দিন আগে ---------- */
+      { c:"news", d:6, tm:"সকাল ৯:৪০", e:"🐟", th:"c-teal", t:"ইলিশের সরবরাহ বেড়েছে, দামও কিছুটা কম",
+        l:"বাজারে ইলিশের সরবরাহ বেড়েছে বেশ। গত সপ্তাহের তুলনায় দামও কেজিতে কমেছে কিছুটা। জাতীয় মাছ কিনতে পেরে খুশি ক্রেতারা।",
+        b:"আড়তদাররা বলছেন, নদীতে মাছ ধরা ভালো হওয়ায় সরবরাহ বেড়েছে। তবে বড় সাইজের ইলিশের দাম এখনো চড়া। ছোট ও মাঝারি সাইজের মাছ মিলছে তুলনামূলক কম দামে।\nক্রেতা আব্দুর রহিম বলেন, “দাম যাই হোক, মৌসুমে একবার ইলিশ না খেলে হয় না। এবার দুটো কিনলাম।”\nমৎস্য কর্মকর্তারা আশা করছেন, সরবরাহের এই ধারা আরও কিছুদিন থাকবে।" },
+      { c:"fun", d:6, tm:"দুপুর ১২:৫০", e:"🚲", th:"c-green", t:"সাইকেল শিখতে গিয়ে বাবার পড়ে যাওয়ার ভিডিও ভাইরাল",
+        l:"মেয়েকে সাইকেল শেখাচ্ছিলেন বাবা। মেয়ে শিখে গেল ঠিকই, কিন্তু দেখাতে গিয়ে বাবা নিজেই ধপাস! সেই মুহূর্তের ভিডিও এখন পরিবার ছাড়িয়ে ছড়িয়ে পড়েছে সবার মোবাইলে।",
+        b:"ভিডিওতে দেখা যায়, মেয়েকে ছেড়ে দিয়ে বাবা বলছেন, “দেখ, এভাবে চালাতে হয়” — বলতে বলতেই টাল সামলাতে না পেরে ঘাসের ওপর পড়ে যান। মেয়ে হাসতে হাসতে সাইকেল থামিয়ে ছুটে আসে।\nবাবা পরে বলেন, “মেয়ের সামনে ইজ্জত গেল, কিন্তু এই হাসিটাই তো সম্পদ। বড় হলে এই ভিডিও দেখে আমরা আবার হাসব।”\nভিডিওটি দেখে অনেকে নিজেদের ছোটবেলার স্মৃতি মনে করছেন মন্তব্যে।" },
+      { c:"life", d:6, tm:"বিকেল ৩:৩০", e:"🥗", th:"c-pink", t:"দুপুরে ভারী খাওয়ার পর ঘুম পায় কেন? সহজ সমাধান",
+        l:"দুপুরে পেট ভরে খেলেই চোখ জুড়ে আসে ঘুম। অফিসে বা ক্লাসে এই ঘুম নিয়ে বিপাকে পড়েন অনেকেই। এর কারণ জানলে সমাধানও সহজ।",
+        b:"বিশেষজ্ঞরা বলেন, একবারে অনেকটা খেলে হজমে শরীরের শক্তি বেশি খরচ হয়, আর ভাত-রুটির মতো কার্বোহাইড্রেট বেশি খেলে ঘুমের প্রবণতা বাড়ে।\nসমাধান: দুপুরে পেট ঠেসে না খেয়ে পরিমিত খান। খাওয়ার পর ৫-১০ মিনিট হাঁটুন। সম্ভব হলে ১৫-২০ মিনিটের ছোট্ট ঘুম (পাওয়ার ন্যাপ) নিন — এতে বিকেলটা কাটবে চনমনে।\nকড়া চা-কফি দিয়ে ঘুম তাড়ানোর চেয়ে এই অভ্যাসগুলোই বেশি কাজের।" },
+      { c:"sport", d:6, tm:"সন্ধ্যা ৭:১৫", e:"🥋", th:"c-red", t:"কারাতে শিখে আত্মবিশ্বাসী হচ্ছে গ্রামের মেয়েরা",
+        l:"প্রতি বিকেলে স্কুল মাঠে সারি বেঁধে অনুশীলন — পাঞ্চ, কিক, কাতা। কারাতে শেখা গ্রামের এই মেয়েদের চোখে-মুখে এখন আলাদা আত্মবিশ্বাস।",
+        b:"প্রশিক্ষক বলেন, “শুরুতে মাত্র পাঁচজন ছিল, এখন চল্লিশজন। মেয়েরা শুধু আত্মরক্ষাই শিখছে না, শিখছে শৃঙ্খলা আর ধৈর্য।”\nঅভিভাবকরাও এখন উৎসাহ দিচ্ছেন। এক মা বলেন, “মেয়ে এখন একা স্কুলে যেতে ভয় পায় না। এই সাহসটাই চেয়েছিলাম।”\nজেলা প্রতিযোগিতায় এরই মধ্যে দুটি পদক জিতেছে এই দলের মেয়েরা।" },
+      { c:"story", d:6, tm:"রাত ৮:৫০", e:"🌙", th:"c-purple", t:"চাঁদনি রাতে ঠাকুরদার উঠোন",
+        l:"পূর্ণিমার রাতে ঠাকুরদার উঠোনে পাটি বিছিয়ে বসত সবাই। মাথার ওপর বিশাল চাঁদ, চারদিকে জোনাকি। ঠাকুরদা শুরু করতেন তার যৌবনের গল্প — নদী পার হওয়ার, মেলায় যাওয়ার, হারিয়ে যাওয়া বন্ধুর।",
+        b:"সেই রাতগুলোয় সময় যেন থেমে যেত। আমরা হাঁ করে শুনতাম। গল্পের মাঝে মাঝে ঠাকুরমা এনে দিতেন মুড়ি-নারকেল। ঝিঁঝিঁর ডাক আর গল্প — এই ছিল আমাদের বিনোদন।\nএখন শহরের ফ্ল্যাটে বসে জানালা দিয়ে চাঁদ দেখি। উঠোন নেই, পাটি নেই, ঠাকুরদাও নেই। কিন্তু পূর্ণিমা এলেই মনে হয়, কোথাও যেন গল্প শুরু হচ্ছে আবার।\nকিছু স্মৃতি কখনো পুরনো হয় না — শুধু দূরে সরে যায়।" },
+      { c:"tech", d:6, tm:"রাত ১০:২০", e:"🎧", th:"c-blue", t:"ইয়ারবাডস কেনার আগে এই ৪টা জিনিস অবশ্যই দেখুন",
+        l:"বাজারে শ'য়ে শ'য়ে ইয়ারবাডস — দাম ৫০০ টাকা থেকে ১০ হাজার। কোনটা কিনবেন বুঝতে পারছেন না? এই চারটা বিষয় দেখলেই সিদ্ধান্ত সহজ হয়ে যাবে।",
+        b:"এক. ব্যাটারি ব্যাকআপ — কেসসহ মোট কত ঘণ্টা চলবে দেখুন। দুই. ফিট — কানে ঠিকমতো বসে কিনা, দৌড়ালেও পড়ে যায় কিনা। তিন. কল কোয়ালিটি — বাইরের শব্দ কতটা কমায়। চার. ওয়ারেন্টি — কম দামের অচেনা ব্র্যান্ডে ওয়ারেন্টি থাকে না বললেই চলে।\nদাম বেশি মানেই ভালো নয়। নিজের ব্যবহার অনুযায়ী বেছে নিন — গান শোনা, নাকি কল করা, কোনটা বেশি?" },
+      /* ---------- ৮ দিন আগে ---------- */
+      { c:"news", d:8, tm:"সকাল ৯:১০", e:"🏫", th:"c-blue", t:"স্কুলে নতুন ভবন উদ্বোধন, শিক্ষার্থীদের আনন্দ",
+        l:"দীর্ঘ প্রতীক্ষার পর স্কুলে উদ্বোধন হলো চারতলা নতুন ভবন। নতুন শ্রেণিকক্ষ, বিজ্ঞানাগার আর লাইব্রেরি পেয়ে উচ্ছ্বসিত শিক্ষার্থীরা।",
+        b:"প্রধান শিক্ষক বলেন, আগে এক রুমে দুই শিফটে ক্লাস হতো। এখন সবাই একসঙ্গে পড়তে পারবে। অভিভাবকরাও খুশি — সন্তানদের পড়ার পরিবেশ বদলে গেছে।\nউদ্বোধনী অনুষ্ঠানে শিক্ষার্থীরা গান আর আবৃত্তি পরিবেশন করে।" },
+      { c:"fun", d:8, tm:"দুপুর ১:২০", e:"🍌", th:"c-yellow", t:"কলা খেতে গিয়ে বানরের সঙ্গে ছেলের “বন্ধুত্ব” — হাসির ভিডিও",
+        l:"চিড়িয়াখানায় বানরের খাঁচার সামনে দাঁড়িয়ে কলা খাচ্ছিল ছোট্ট ছেলেটা। বানরটা হাত বাড়িয়ে এমনভাবে তাকাল যে ছেলেটা নিজের কলাটাই দিয়ে দিল তাকে!",
+        b:"মুহূর্তটা ভিডিও করেছে পাশে থাকা বাবা। ভিডিওতে দেখা যায়, কলা পেয়ে বানরটা খুশিতে লাফাচ্ছে, আর ছেলেটাও হাততালি দিচ্ছে।\nভিডিওটি দেখে অনেকে লিখেছেন — শিশুর মনটাই এমন, ভাগ করে খাওয়াতেই তার আনন্দ।" },
+      { c:"life", d:8, tm:"বিকেল ৪:০০", e:"💰", th:"c-green", t:"মাসের শুরুতেই বেতনের হিসাব: সঞ্চয়ের সহজ ফর্মুলা",
+        l:"বেতন পেলেই উড়ে যায়, মাস শেষে হাত খালি — এই চক্র থেকে বের হওয়ার সহজ উপায় হলো শুরুতেই ভাগ করে ফেলা। আয়কে তিন ভাগে ভাগ করার পুরনো ফর্মুলাটা আজও সমান কার্যকর।",
+        b:"নিয়মটা সহজ: আয়ের ৫০% জরুরি খরচে (বাসা ভাড়া, খাবার, বিল), ৩০% ইচ্ছেমতো খরচে, আর ২০% সঞ্চয়ে। বেতন পাওয়ার দিনই সঞ্চয়ের অংশটা আলাদা অ্যাকাউন্টে সরিয়ে ফেলুন — চোখের সামনে না থাকলে খরচও হয় না।\nছোট থেকে শুরু করুন। মাসে হাজার টাকা করে জমালেও বছরে বারো হাজার — জরুরি সময়ে এটাই হবে ভরসা।" },
+      { c:"sport", d:8, tm:"সন্ধ্যা ৬:৫০", e:"🏊", th:"c-teal", t:"সাঁতার শিখতে ভিড় বাড়ছে পুকুরে-পুলে, প্রশিক্ষকদের ব্যস্ততা",
+        l:"গরম বাড়তেই সাঁতার শেখার ধুম পড়েছে। শহরের পুলগুলোতে তো বটেই, গ্রামের বড় পুকুরগুলোতেও চলছে প্রশিক্ষণ। অভিভাবকরা বলছেন, সাঁতার শুধু খেলা নয় — জীবন বাঁচানোর দক্ষতা।",
+        b:"প্রশিক্ষক রানা বলেন, “প্রতি বছর পানিতে ডুবে অনেক শিশু মারা যায়। সাঁতার জানলে এই দুর্ঘটনা অনেকটাই এড়ানো যায়।” তার মতে, ১০-১২ দিনের অনুশীলনেই প্রাথমিক সাঁতার শেখা সম্ভব।\nবিশেষ করে মেয়েদের অংশগ্রহণ বেড়েছে এবার — এটা দেখে খুশি সবাই।" },
+      { c:"story", d:8, tm:"রাত ৮:৩০", e:"🛤️", th:"c-purple", t:"রেললাইনের ধারের চায়ের দোকানটা",
+        l:"স্টেশনের পাশে টিনের ছোট্ট দোকান। চা বানান আব্দুল চাচা — চল্লিশ বছর ধরে একই জায়গায়। ট্রেনের যাত্রী, কুলি, ছাত্র — সবাই তার চেনা। অনেকের নাম ধরেই ডাকেন তিনি।",
+        b:"চাচার দোকানে চায়ের চেয়ে বেশি বিক্রি হয় গল্প। কেউ ঢাকায় যাচ্ছে চাকরির ইন্টারভিউতে, কেউ ফিরছে মেয়ের বিয়ে দিয়ে। চাচা সবার কথা শোনেন, পরামর্শ দেন।\nএকদিন এক যুবক এসে বলল, “চাচা, দশ বছর আগে পরীক্ষার দিন আপনার দোকানে চা খেয়ে গিয়েছিলাম, বলেছিলেন পাস করব। আজ চাকরির নিয়োগপত্র নিয়ে এলাম — প্রথম মিষ্টিটা আপনার।”\nচাচার চোখ ভিজে উঠেছিল সেদিন। দোকানটা ছোট, কিন্তু স্মৃতির ভান্ডার বিশাল।" },
+      { c:"tech", d:8, tm:"রাত ১০:০০", e:"🌐", th:"c-blue", t:"বাসায় ওয়াই-ফাই স্লো? রাউটার রাখার জায়গাটাই হয়তো ভুল",
+        l:"ইন্টারনেট প্যাকেজ দামি, তবু গতি কম? সমস্যা হয়তো প্যাকেজে নয় — রাউটারটা কোথায় রেখেছেন, সেখানেই। ভুল জায়গায় রাখলে সিগন্যাল অর্ধেক হয়ে যায়।",
+        b:"রাউটার রাখুন ঘরের মাঝামাঝি জায়গায়, মেঝে থেকে অন্তত ৩-৪ ফুট উঁচুতে। টিভি, ফ্রিজ বা মাইক্রোওয়েভের পাশে রাখবেন না — এগুলো সিগন্যালে ব্যাঘাত ঘটায়। দেয়ালের কোনায় গুঁজে রাখলেও গতি কমে।\nমাঝে মাঝে রাউটার রিস্টার্ট দিলেও গতি ফিরে আসে। আর পাসওয়ার্ড শক্তিশালী রাখুন — পাড়ার অর্ধেক মানুষ আপনার ওয়াই-ফাই চালালে গতি কমবেই!" },
+      /* ---------- ১০ দিন আগে ---------- */
+      { c:"news", d:10, tm:"সকাল ৮:৪৫", e:"🚰", th:"c-teal", t:"বিশুদ্ধ পানির সংকট মেটাতে বসছে নতুন পাম্প, স্বস্তি এলাকাবাসীর",
+        l:"দীর্ঘদিনের পানির কষ্টের অবসান হতে যাচ্ছে এলাকায়। নতুন গভীর নলকূপ বসানোর কাজ শুরু হয়েছে — মাসখানেকের মধ্যেই মিলবে বিশুদ্ধ পানি।",
+        b:"এলাকার মহিলারা জানান, এতদিন দূরের পুকুর বা অন্যের বাড়ির টিউবওয়েল থেকে পানি আনতে হতো। গরমের দিনে সেই কষ্ট ছিল দ্বিগুণ।\nস্থানীয় প্রতিনিধি বলেন, আরও দুটি পয়েন্টে পাম্প বসানোর পরিকল্পনা আছে। পানি পরীক্ষা করে তারপরই সরবরাহ শুরু হবে।" },
+      { c:"fun", d:10, tm:"দুপুর ১২:৪০", e:"🎁", th:"c-pink", t:"উপহার খুলতে গিয়ে বাক্সের ভেতর আরেক বাক্স — শেষটা দেখে সবাই হাসল",
+        l:"জন্মদিনে বড় একটা বাক্স উপহার পেল রিয়া। খুলতেই ভেতরে আরেকটা বাক্স, তার ভেতরে আরেকটা! এভাবে সাতটা বাক্স খোলার পর যা বের হলো, তাতে সবাই হেসে লুটোপুটি।",
+        b:"সবচেয়ে ছোট বাক্সে ছিল একটা চিরকুট — “আসল উপহারটা তোমার হাসি, যেটা এখন সবার মুখে!” আর পাশে ছোট্ট একটা চকলেট।\nরিয়া প্রথমে মুখ গোমড়া করলেও পরে নিজেই হেসে ফেলে। বন্ধুরা বলল, টাকার উপহার সবাই দেয় — এমন স্মৃতি কজন বানাতে পারে?\nতবে শেষ খবর — বন্ধুরা পরে সত্যিকারের উপহারটাও দিয়েছে। হাসি পাওনা ছিল বোনাস!" },
+      { c:"sport", d:10, tm:"বিকেল ৫:১০", e:"⚽", th:"c-green", t:"বৃষ্টিভেজা মাঠে গোলের বন্যা — জমজমাট ফুটবল ম্যাচ",
+        l:"বৃষ্টি থামার নাম নেই, তবু মাঠে দর্শকের কমতি ছিল না। কাদামাখা মাঠে দুই দল মিলে করল মোট ৭ গোল! শেষ পর্যন্ত ৪-৩ গোলে জিতল স্বাগতিকরা।",
+        b:"কাদায় বল আটকে যাওয়া, পা পিছলে পড়া — সব মিলিয়ে ম্যাচটা ছিল হাসি আর রোমাঞ্চে ভরা। হ্যাটট্রিক করা স্ট্রাইকার ম্যাচ শেষে বলেন, “এমন মাঠে গোল করার মজাই আলাদা।”\nদর্শকদের অনেকে ছাতা নিয়েও শেষ পর্যন্ত ভিজেছেন — কিন্তু কারো মুখে আফসোস নেই।" },
+      { c:"life", d:10, tm:"সন্ধ্যা ৭:৩০", e:"📚", th:"c-purple", t:"রাতে ঘুমানোর আগে বই পড়ার অভ্যাস বদলে দেবে ঘুমের মান",
+        l:"ঘুমানোর আগ পর্যন্ত মোবাইল স্ক্রল করা এখন প্রায় সবার অভ্যাস। কিন্তু গবেষকরা বলছেন, শেষ আধঘণ্টা বই পড়লে ঘুম আসে তাড়াতাড়ি, আর ঘুম হয় গভীর।",
+        b:"কারণটা সহজ — ফোনের আলো মস্তিষ্ককে জাগিয়ে রাখে, আর বই পড়া মনকে শান্ত করে। পছন্দের যেকোনো বই — গল্প, কবিতা, জীবনী — মাত্র ১৫-২০ পৃষ্ঠা পড়লেই চোখে ঘুম নামতে থাকে।\nআজ রাত থেকেই চেষ্টা করুন। ফোনটা অন্য ঘরে রেখে বই হাতে বিছানায় যান। সকালে উঠে পার্থক্যটা নিজেই টের পাবেন।" },
+      { c:"story", d:10, tm:"রাত ৯:১৫", e:"🐦", th:"c-orange", t:"আহত পাখিটা যেভাবে ফিরে এলো",
+        l:"উঠোনে পড়ে ছিল একটা ছোট্ট শালিক — ডানা ভাঙা। বাড়ির ছোট মেয়ে তানিশা তাকে তুলে নিল খাঁচায়। দিনের পর দিন খাওয়াল, যত্ন করল।",
+        b:"তিন সপ্তাহ পর পাখিটা উড়তে শিখল আবার। তানিশা খাঁচা খুলে দিল — পাখি উড়ে গেল আকাশে। মেয়েটার চোখে পানি, কিন্তু মুখে হাসি।\nঅবাক কাণ্ড — প্রতিদিন সকালে পাখিটা এখনো আসে উঠোনে। তানিশার হাত থেকে খাবার খেয়ে আবার উড়ে যায়। ভালোবাসা বুঝি এমনই — বেঁধে রাখে না, তবু ফিরিয়ে আনে।" },
+      /* ---------- ১৩ দিন আগে ---------- */
+      { c:"tech", d:13, tm:"সকাল ১০:২০", e:"📷", th:"c-purple", t:"পুরনো ছবি স্ক্যান করে সংরক্ষণ করুন ফোন দিয়েই",
+        l:"আলমারিতে পড়ে আছে বাবা-মায়ের বিয়ের ছবি, ছোটবেলার অ্যালবাম — সময়ের সঙ্গে রং ফিকে হচ্ছে। ফোন দিয়েই এসব ছবি ডিজিটাল করে রাখা যায় সহজে।",
+        b:"ভালো আলোতে ছবিটা সমতল জায়গায় রেখে ফোনের স্ক্যানার অ্যাপ দিয়ে ছবি তুলুন। সরাসরি ক্যামেরায় তুললে আলোর প্রতিফলন পড়ে — স্ক্যানার অ্যাপ সেটা ঠিক করে দেয়।\nছবিগুলো ক্লাউডে ব্যাকআপ রাখুন, পরিবারের সবার সঙ্গে শেয়ারও করা যাবে। কাগজের ছবি নষ্ট হলেও স্মৃতি থেকে যাবে চিরদিন।" },
+      { c:"news", d:13, tm:"দুপুর ১:০০", e:"🛣️", th:"c-blue", t:"গ্রামের কাঁচা রাস্তা পাকা হচ্ছে, বদলে যাবে যোগাযোগ",
+        l:"বর্ষায় কাদা, শুকনোয় ধুলো — এই ছিল গ্রামের রাস্তার চেনা চিত্র। এবার সেই রাস্তা পাকা করার কাজ শুরু হয়েছে। স্কুলের ছেলেমেয়েরা থেকে শুরু করে কৃষক — সবাই খুশি।",
+        b:"কৃষক জয়নাল বলেন, “আগে বর্ষায় ধান-সবজি বাজারে নিতে পারতাম না, নষ্ট হতো। রাস্তা হলে সরাসরি ভ্যান যাবে।”\nকাজ শেষ হতে সময় লাগবে কয়েক মাস। ঠিকাদার প্রতিষ্ঠান জানিয়েছে, বর্ষার আগেই প্রধান অংশের কাজ শেষ করার লক্ষ্য রয়েছে।" },
+      { c:"fun", d:13, tm:"বিকেল ৪:১৫", e:"🪁", th:"c-red", t:"ঘুড়ি উৎসবে আকাশ রঙিন — ছোট-বড় সবার উৎসব",
+        l:"বিকেলের আকাশে শত শত ঘুড়ি। মাঠজুড়ে মানুষের ভিড়। বার্ষিক ঘুড়ি উৎসবে এবার অংশ নিয়েছে আশেপাশের পাঁচ গ্রামের মানুষ।",
+        b:"সবচেয়ে বড় ঘুড়িটা ছিল ১২ ফুট লম্বা — ওড়াতে লেগেছে চারজন! বাচ্চাদের ঘুড়ি কাটাকাটির প্রতিযোগিতায় চিৎকারে কান ঝালাপালা।\nআয়োজকরা বলেন, মোবাইলের যুগে এমন খোলা মাঠের উৎসব ছেলেমেয়েদের বাইরে টেনে আনে — এটাই সবচেয়ে বড় পাওয়া।" },
+      { c:"sport", d:13, tm:"সন্ধ্যা ৬:৪০", e:"🏏", th:"c-green", t:"মহিলা ক্রিকেট দলের টানা জয়, গর্বিত এলাকাবাসী",
+        l:"আঞ্চলিক মহিলা ক্রিকেট টুর্নামেন্টে টানা চার ম্যাচ জিতে ফাইনালে উঠেছে স্থানীয় দল। ব্যাটে-বলে সমান দাপট দেখাচ্ছেন খেলোয়াড়রা।",
+        b:"দলের অলরাউন্ডার একাই নিয়েছেন ৯ উইকেট, করেছেন ১৫০-এর বেশি রান। তিনি বলেন, “পরিবারের সমর্থনই আমার শক্তি। মেয়েরা চাইলে সব পারে — এটা প্রমাণ করতে চাই।”\nফাইনাল দেখতে এলাকার মানুষের জন্য বিশেষ বাসের ব্যবস্থা করা হয়েছে।" },
+      { c:"life", d:13, tm:"রাত ৮:৫৫", e:"🍯", th:"c-yellow", t:"খাঁটি মধু চেনার সহজ উপায় — ঠকবেন না আর",
+        l:"বাজারে ভেজাল মধুর ছড়াছড়ি। দেখতে একই রকম হলেও খাঁটি মধু চেনার কয়েকটা সহজ পরীক্ষা আছে — জেনে রাখলে ঠকবেন না।",
+        b:"এক গ্লাস পানিতে এক চামচ মধু দিন। খাঁটি মধু গলে মিশতে সময় নেবে, তলায় জমাট বাঁধবে। ভেজাল মধু দ্রুত মিশে যাবে। আরেকটা উপায় — আঙুলে নিয়ে ঘষুন, খাঁটি মধু ত্বকে শোষিত হয় না সহজে, আঠালো ভাব থাকে।\nসবচেয়ে নির্ভরযোগ্য হলো বিশ্বস্ত উৎস থেকে কেনা। দামে অস্বাভাবিক ছাড় দেখলে সন্দেহ করুন।" },
+      /* ---------- ১৭ দিন আগে ---------- */
+      { c:"story", d:17, tm:"সকাল ৯:৩০", e:"🎣", th:"c-teal", t:"জেলের জালে সোনার মাছ — লোভ আর বুদ্ধির গল্প",
+        l:"নদীতে মাছ ধরতে গিয়ে গরিব জেলে রহিমের জালে উঠল ঝলমলে অদ্ভুত এক মাছ। গ্রামের লোকেরা বলল, এ নাকি সোনার মাছ — বেচলে রাজার ধন পাওয়া যাবে!",
+        b:"রহিম মাছটা বেচতে গিয়েও থমকে গেল। মাছটার চোখের দিকে তাকিয়ে মনে হলো — প্রাণের দাম কি টাকায় মাপা যায়? সে মাছটাকে ছেড়ে দিল নদীতে।\nঅদ্ভুত ব্যাপার — এরপর থেকে প্রতিদিন তার জালে আগের চেয়ে দ্বিগুণ মাছ উঠতে লাগল। বুড়োরা বললেন, “সততার পুরস্কার প্রকৃতি নিজেই দেয়।”" },
+      { c:"news", d:17, tm:"দুপুর ১২:২০", e:"💉", th:"c-red", t:"টিকাদান কর্মসূচিতে উপচে পড়া ভিড়, সন্তুষ্ট অভিভাবকরা",
+        l:"স্বাস্থ্যকেন্দ্রে শিশুদের টিকাদান কর্মসূচি ঘিরে সকাল থেকেই ছিল অভিভাবকদের ভিড়। সুশৃঙ্খল ব্যবস্থাপনায় সবাই সময়মতো টিকা দিতে পেরেছেন।",
+        b:"স্বাস্থ্যকর্মীরা জানান, এবার সচেতনতা বাড়ায় প্রত্যন্ত এলাকা থেকেও মায়েরা এসেছেন। টিকার পাশাপাশি শিশুর পুষ্টি নিয়েও পরামর্শ দেওয়া হয়েছে।\nএক মা বলেন, “আগে টিকা নিয়ে ভুল ধারণা ছিল। এখন বুঝি, এটা আমার বাচ্চার সুরক্ষা।”" },
+      { c:"fun", d:17, tm:"বিকেল ৩:৫০", e:"📢", th:"c-orange", t:"মাইকে ঘোষণা দিতে গিয়ে নাম গুলিয়ে ফেললেন ঘোষক — হাসির ঝড়",
+        l:"মেলার মঞ্চে পুরস্কার বিতরণী। ঘোষক নাম পড়লেন — কিন্তু পুরস্কারপ্রাপ্তের বদলে পড়ে ফেললেন প্রধান অতিথির নাম, তাও উল্টো করে! মঞ্চে-দর্শকে হাসির রোল।",
+        b:"ঘোষক নিজেও হেসে ফেলেন। পরে ঠিক করে আবার ঘোষণা দিলেও দর্শকদের হাসি থামছিল না। প্রধান অতিথি নিজে এগিয়ে এসে বললেন, “আজকের সেরা বিনোদন এটাই!”\nঘটনাটা মেলার স্মৃতিতে থেকে যাবে অনেকদিন।" },
+      { c:"tech", d:17, tm:"সন্ধ্যা ৭:১০", e:"⌚", th:"c-blue", t:"স্মার্টওয়াচ কি আসলেই কাজের? এক মাস ব্যবহারের অভিজ্ঞতা",
+        l:"হাতে ঘড়ি, কিন্তু সে শুধু সময় বলে না — ফোনের নোটিফিকেশন, হার্টরেট, ঘুমের হিসাব, এমনকি পায়ের কদমও গোনে। এক মাস স্মার্টওয়াচ ব্যবহার করে যা বুঝলাম।",
+        b:"সবচেয়ে কাজে লেগেছে হাঁটার রিমাইন্ডার আর ঘুমের ট্র্যাকিং। প্রতিদিন কতটা হাঁটছি চোখে দেখলে নিজে থেকেই হাঁটার ইচ্ছে বাড়ে। কল এলে ফোন বের না করে ঘড়ি দেখেই সিদ্ধান্ত নেওয়া যায় — এটাও সুবিধাজনক।\nতবে ব্যাটারি চার্জ দেওয়ার ঝামেলা আছে, আর সব ফিচার সবার কাজে লাগে না। যারা ফিটনেস নিয়ে সচেতন, তাদের জন্য স্মার্টওয়াচ সত্যিই কাজের।" },
+      { c:"life", d:17, tm:"রাত ৯:৪০", e:"🌶️", th:"c-red", t:"ঝাল খেলে ঘাম ঝরে কেন? আর ঝাল কমানোর সেরা উপায়",
+        l:"একটা কাঁচা মরিচ কামড়ালেই ঘেমে-নেয়ে একাকার! ঝাল আসলে কোনো স্বাদ নয় — এটা এক ধরনের ব্যথার অনুভূতি। মরিচের ক্যাপসাইসিন মস্তিষ্ককে বোকা বানায়।",
+        b:"মস্তিষ্ক ভাবে শরীর পুড়ছে, তাই ঘাম দিয়ে ঠান্ডা করার চেষ্টা করে — এজন্যই ঘাম। পানি খেলে ঝাল কমে না, বরং ছড়িয়ে পড়ে। ঝাল কমাতে সবচেয়ে কার্যকর দুধ বা দই — এতে থাকা কেসেইন ক্যাপসাইসিন ধুয়ে ফেলে।\nভাত বা রুটিও ঝাল কমাতে সাহায্য করে। তাই ঝাল খেয়ে বিপদে পড়লে পানির বদলে দুধের দিকে হাত বাড়ান।" },
+      /* ---------- ২২ দিন আগে ---------- */
+      { c:"sport", d:22, tm:"সকাল ১০:১০", e:"🏸", th:"c-purple", t:"আন্তঃস্কুল ব্যাডমিন্টনে চ্যাম্পিয়ন নবম শ্রেণির ছাত্রী",
+        l:"ফাইনালে দুই গেমে পিছিয়ে থেকেও ঘুরে দাঁড়িয়ে শিরোপা জিতল নবম শ্রেণির ছাত্রী নুসরাত। তার লড়াকু মনোভাব মুগ্ধ করেছে সবাইকে।",
+        b:"তৃতীয় গেমে এক পর্যায়ে ১৫-১৯ পিছিয়ে ছিল সে। সেখান থেকে টানা পয়েন্ট নিয়ে জয় ছিনিয়ে আনে। কোচ বলেন, “হার না মানার এই মানসিকতাই ওকে অনেক দূর নিয়ে যাবে।”\nবিদ্যালয়ের পক্ষ থেকে তাকে সংবর্ধনা দেওয়া হয়েছে। নুসরাতের লক্ষ্য এখন বিভাগীয় পর্যায়।" },
+      { c:"news", d:22, tm:"দুপুর ১:৩০", e:"📦", th:"c-orange", t:"অনলাইন কেনাকাটায় প্রতারণা এড়াতে ক্রেতাদের সতর্কবার্তা",
+        l:"অস্বাভাবিক কম দামে পণ্যের বিজ্ঞাপন দেখিয়ে অগ্রিম টাকা নিয়ে উধাও — অনলাইন প্রতারণার এই ফাঁদে পড়ছেন অনেকে। সংশ্লিষ্টরা ক্রেতাদের সতর্ক থাকার আহ্বান জানিয়েছেন।",
+        b:"পরামর্শ হলো: অচেনা পেজে অগ্রিম টাকা পাঠাবেন না, ক্যাশ অন ডেলিভারি বেছে নিন। পেজের পুরনো পোস্ট, রিভিউ আর ফলোয়ার যাচাই করুন। দাম বাজারের চেয়ে অনেক কম হলে সন্দেহ করুন।\nপ্রতারিত হলে সঙ্গে সঙ্গে প্রমাণসহ অভিযোগ জানানোর কথাও বলা হয়েছে।" },
+      { c:"story", d:22, tm:"বিকেল ৪:০০", e:"🧶", th:"c-pink", t:"নানির হাতে বোনা সোয়েটারটা",
+        l:"প্রতি শীতে নানি একটা করে সোয়েটার বুনে দিতেন। রং কখনো লাল, কখনো সবুজ। আমরা বড় হতে হতে সোয়েটার ছোট হয়ে যেত, কিন্তু নানির যত্ন ছোট হতো না কোনোদিন।",
+        b:"এখন নানি নেই। আলমারির এক কোনায় তার বোনা শেষ সোয়েটারটা রাখা — গায়ে হয় না আর, তবু ফেলতে পারি না। শীত এলেই একবার বের করে দেখি। উলের গন্ধে নানির কথা মনে পড়ে।\nকিছু জিনিসের দাম টাকায় মাপা যায় না। ওই সোয়েটারটা আমার কাছে শীতের পোশাক নয় — একটা মানুষের ভালোবাসা, সুতোয় সুতোয় বোনা।" },
+      { c:"fun", d:22, tm:"সন্ধ্যা ৬:৩০", e:"🚌", th:"c-teal", t:"বাসে ঘুমিয়ে গন্তব্য ছাড়িয়ে গেলেন যাত্রী, তারপর যা হলো",
+        l:"অফিস থেকে ফেরার পথে বাসে ঘুমিয়ে পড়েছিলেন রাকিব। চোখ খুলে দেখেন বাস ডিপোতে! কন্ডাক্টর হাসতে হাসতে বললেন, “ভাই, আপনার জন্য আজ আমাদের রুট বড় হয়ে গেছে।”",
+        b:"ভালো দিক হলো, ডিপো থেকে তার বাসার দিকে যাওয়া আরেকটা বাসে কন্ডাক্টর নিজেই তাকে তুলে দিলেন, ভাড়াও নিলেন না। রাকিব বলেন, “লজ্জা পেয়েছি ঠিকই, কিন্তু মানুষের এই আন্তরিকতা মন ছুঁয়ে গেছে।”\nগল্পটা শুনে বন্ধুরা তাকে এখন “লাস্ট স্টপ রাকিব” বলে ডাকে!" },
+      { c:"tech", d:22, tm:"রাত ৯:০০", e:"🔋", th:"c-green", t:"পাওয়ার ব্যাংক কেনার গাইড: ক্ষমতা বেশি মানেই ভালো নয়",
+        l:"পাওয়ার ব্যাংকের গায়ে লেখা ২০,০০০ mAh — কিন্তু ফোন চার্জ হয় মাত্র তিনবার! এই হিসাবের গরমিলটা কোথায়, জেনে নিন কেনার আগেই।",
+        b:"আসলে পাওয়ার ব্যাংকের ঘোষিত ক্ষমতার ৬০-৭০% কার্যকর হয়, বাকিটা রূপান্তরে নষ্ট হয়। তাই ১০,০০০ mAh-এর পাওয়ার ব্যাংকে ফোন পূর্ণ চার্জ হয় গড়ে দুইবার।\nকেনার সময় ওজন, চার্জিং গতি আর ব্র্যান্ডের নির্ভরযোগ্যতা দেখুন। অস্বাভাবিক সস্তা পাওয়ার ব্যাংকে ব্যাটারি ফুলে যাওয়ার ঝুঁকি থাকে — সাবধান।" },
+      /* ---------- ২৮ দিন আগে ---------- */
+      { c:"life", d:28, tm:"সকাল ৮:২০", e:"🥒", th:"c-green", t:"ছাদে সবজি বাগান: টমেটো-মরিচে ভরে গেল শহুরে ছাদ",
+        l:"বাজারের সবজিতে ভেজালের ভয়? শহরের অনেক পরিবার এখন ছাদেই করছে সবজি বাগান। টব আর ড্রামে টমেটো, মরিচ, লাউ — ফলনও হচ্ছে ভালো।",
+        b:"ছাদবাগানি সাবিনা বলেন, “প্রথমে শখে শুরু করেছিলাম। এখন সপ্তাহে দুই-তিন দিনের সবজি ছাদ থেকেই আসে। নিজের হাতে করা সবজির স্বাদই আলাদা।”\nশুরু করতে চাইলে বড় টবে টমেটো আর মরিচ দিয়ে শুরু করুন — যত্ন কম লাগে, ফলন তাড়াতাড়ি আসে। জৈব সার হিসেবে রান্নাঘরের খোসা-পচা সার ব্যবহার করুন।" },
+      { c:"news", d:28, tm:"দুপুর ১২:০০", e:"🎪", th:"c-orange", t:"গ্রামে বসেছে সপ্তাহব্যাপী মেলা, দূর-দূরান্তের মানুষের ভিড়",
+        l:"নাগরদোলা, মিষ্টির দোকান, মাটির খেলনা আর বাউল গানের আসর — গ্রামের ঐতিহ্যবাহী মেলা জমে উঠেছে পুরোদমে। প্রতিদিন হাজারো মানুষ আসছেন আশেপাশের এলাকা থেকে।",
+        b:"মেলায় এবার বিশেষ আকর্ষণ হস্তশিল্পের স্টল — স্থানীয় নারীদের বানানো নকশিকাঁথা আর বাঁশের জিনিস বিক্রি হচ্ছে ভালোই।\nআয়োজকরা জানিয়েছেন, মেলা চলবে আরও চার দিন। নিরাপত্তা ও পরিষ্কার-পরিচ্ছন্নতায় বিশেষ নজর রাখা হয়েছে।" },
+      { c:"fun", d:28, tm:"বিকেল ৩:৪০", e:"📺", th:"c-blue", t:"নাটকের সংলাপ মুখস্থ বলে দাদি জিতলেন পরিবারের বাজি",
+        l:"পরিবারের সবাই মিলে বাজি — জনপ্রিয় নাটকের সংলাপ কে সবচেয়ে বেশি বলতে পারে। জিতলেন ৭০ বছর বয়সী দাদি! টানা দশটা সংলাপ এক নিঃশ্বাসে বলে সবাইকে তাক লাগিয়ে দিলেন।",
+        b:"দাদির রহস্য সহজ — তিনি প্রতিদিন বিকেলে নাতনির সঙ্গে বসে নাটক দেখেন, আর সংলাপগুলো তার মুখস্থ হয়ে গেছে। নাতনি বলে, “দাদি এখন আমাদের চেয়েও বড় ভক্ত!”\nবাজির পুরস্কার ছিল আইসক্রিম — দাদি সেটা সবাইকে ভাগ করে খাইয়েছেন।" },
+      { c:"sport", d:28, tm:"সন্ধ্যা ৭:২০", e:"🏃‍♀️", th:"c-pink", t:"মেয়েদের ফুটবল দল গঠন, প্রথম ম্যাচেই জয়",
+        l:"এলাকায় প্রথমবারের মতো গঠিত হলো মেয়েদের ফুটবল দল। অভিষেক ম্যাচেই তারা জিতেছে ২-০ গোলে। মাঠে দর্শকদের উৎসাহ ছিল দেখার মতো।",
+        b:"দলের সবচেয়ে কম বয়সী খেলোয়াড়ের বয়স মাত্র ১৩। অধিনায়ক বলেন, “আমরা প্রমাণ করতে চাই, ফুটবল শুধু ছেলেদের খেলা নয়।”\nস্থানীয় ক্লাব দলটিকে জার্সি ও বল উপহার দিয়েছে। সামনে আন্তঃজেলা টুর্নামেন্টে অংশ নেওয়ার লক্ষ্য তাদের।" },
+      { c:"story", d:28, tm:"রাত ৯:১০", e:"🕊️", th:"c-purple", t:"কবুতরটা প্রতিদিন জানালায় আসে কেন",
+        l:"প্রতিদিন ঠিক সকাল সাতটায় কবুতরটা এসে বসে রান্নাঘরের জানালায়। বাড়ির কর্ত্রী রেহানা বেগম মুঠো ভরে চাল দেন। এই রুটিন চলছে দুই বছর ধরে — ঝড়-বৃষ্টিতেও ব্যতিক্রম হয়নি।",
+        b:"রেহানা বেগম বলেন, স্বামী মারা যাওয়ার পর এই কবুতরটাই তার সকালের সঙ্গী। “ও এলে মনে হয়, কেউ আমার জন্য অপেক্ষা করে।”\nপ্রতিবেশীরা বলে, কবুতরটা শুধু ওই জানালাতেই আসে — অন্য কোথাও বসে না। প্রাণীরাও বুঝি ভালোবাসা চেনে।" },
+      /* ---------- ৩৫ দিন আগে ---------- */
+      { c:"news", d:35, tm:"সকাল ৯:০০", e:"🌧️", th:"c-blue", t:"টানা বৃষ্টিতে নদীর পানি বাড়ছে, তীরের মানুষের দুশ্চিন্তা",
+        l:"দুদিনের টানা বৃষ্টিতে নদীর পানি বিপদসীমার কাছাকাছি। তীরবর্তী এলাকার মানুষ জিনিসপত্র উঁচু জায়গায় সরিয়ে নিচ্ছেন।",
+        b:"পানি উন্নয়ন বোর্ড জানিয়েছে, বৃষ্টি কমলে পরিস্থিতি স্বাভাবিক হবে। তবু স্থানীয় প্রশাসন সতর্ক থাকতে বলেছে এবং আশ্রয়কেন্দ্র প্রস্তুত রাখা হয়েছে।" },
+      { c:"fun", d:35, tm:"দুপুর ১:১০", e:"🐄", th:"c-green", t:"গরু চরাতে গিয়ে ঘুমিয়ে পড়ল রাখাল, গরু নিজেই ফিরল বাড়ি",
+        l:"মাঠে গরু চরাতে দিয়ে গাছের ছায়ায় ঘুমিয়ে পড়েছিলেন রাখাল ছেলেটা। ঘুম ভেঙে দেখে গরু নেই! কিন্তু বাড়ি ফিরে দেখে — গরু ঠিকঠাক গোয়ালে দাঁড়িয়ে!",
+        b:"গ্রামের লোকজন হেসে বলল, গরুটা মালিকের চেয়ে বেশি দায়িত্বশীল। ছেলেটা লজ্জায় বলেছে, আর কোনোদিন চরাতে গিয়ে ঘুমাবে না।" },
+      { c:"life", d:35, tm:"বিকেল ৪:২০", e:"🧺", th:"c-orange", t:"কাপড় ধোয়ার পর রং ওঠে? এই ভুলগুলোই দায়ী",
+        l:"নতুন জামা প্রথম ধোয়াতেই রং উঠে সাদা কাপড় গোলাপি! এই দুর্ঘটনা এড়াতে ধোয়ার আগে কয়েকটা নিয়ম মানলেই হয়।",
+        b:"রঙিন কাপড় প্রথমবার আলাদা ধুয়ে নিন। উল্টো করে ধুলে রং টেকে বেশি। গরম পানির বদলে ঠান্ডা পানি ব্যবহার করুন, আর রোদে উল্টো করে শুকান — রং ফিকে হবে কম।" },
+      { c:"sport", d:35, tm:"সন্ধ্যা ৭:০০", e:"🏏", th:"c-green", t:"বোলিংয়ে পাঁচ উইকেট নিয়ে ম্যাচ ঘুরিয়ে দিলেন তরুণ পেসার",
+        l:"প্রতিপক্ষ যখন জয়ের দিকে এগোচ্ছিল, তখনই বল হাতে ঝড় তুললেন তরুণ পেসার। টানা দুই ওভারে পাঁচ উইকেট — ম্যাচের মোড় ঘুরে গেল মুহূর্তে।",
+        b:"ম্যাচ শেষে তিনি বলেন, “আমি শুধু লাইন-লেংথে মন দিয়েছিলাম। দল জিতেছে — এটাই বড় কথা।” অধিনায়ক তার হাতে তুলে দেন ম্যাচের বলটি স্মৃতি হিসেবে।" },
+      /* ---------- ৪৪ দিন আগে ---------- */
+      { c:"story", d:44, tm:"সকাল ১০:৩০", e:"🏚️", th:"c-purple", t:"পুরনো বাড়িটার শেষ বাসিন্দা",
+        l:"শহরের মাঝে দাঁড়িয়ে থাকা শতবর্ষী বাড়িটা ভাঙা হবে শুনে মন খারাপ হয়ে গেল অনেকের। এই বাড়ির বারান্দায় কেটেছে কয়েক প্রজন্মের শৈশব।",
+        b:"বাড়ির শেষ বাসিন্দা বৃদ্ধা রাবেয়া খাতুন বললেন, “ইট-পাথর ভাঙা যায়, স্মৃতি ভাঙা যায় না। এই উঠোনে আমার বিয়ে হয়েছে, ছেলেমেয়েরা খেলেছে।”\nচলে যাওয়ার আগে তিনি বাড়ির আমগাছটা থেকে একটা চারা তুলে নিলেন — নতুন বাসায় লাগাবেন বলে। শিকড় যেন থেকে যায় কোথাও।" },
+      { c:"tech", d:44, tm:"দুপুর ১২:৫০", e:"🖨️", th:"c-teal", t:"প্রিন্টারের কালি বাঁচানোর কৌশল — খরচ কমবে অর্ধেক",
+        l:"অফিস হোক বা বাসা — প্রিন্টারের কালির খরচ কম নয়। ছোট ছোট কয়েকটা অভ্যাসে এই খরচ প্রায় অর্ধেকে নামিয়ে আনা যায়।",
+        b:"খসড়া কাজের জন্য প্রিন্ট সেটিংসে “Draft” মোড ব্যবহার করুন। অপ্রয়োজনীয় পৃষ্ঠা ছাপার আগে প্রিভিউ দেখে নিন। ফন্ট বড় করে লিখে পরে ছোট করার বদলে শুরুতেই ঠিক সাইজে লিখুন।\nকালির কার্টিজ ঝাঁকালে আরও কয়েকদিন চলে — এই পুরনো কৌশলটা আজও কাজ করে।" },
+      { c:"news", d:44, tm:"বিকেল ৩:৩০", e:"🐝", th:"c-yellow", t:"মৌমাছি পালনে সফল তরুণ উদ্যোক্তা, যুবকদের আগ্রহ বাড়ছে",
+        l:"মাত্র দশটা বাক্স দিয়ে শুরু। এখন তার খামারে আশিটা মৌবাক্স, মাসে আয় করছেন সম্মানজনক অঙ্ক। এলাকার তরুণরা এখন তার কাছে শিখতে আসে।",
+        b:"উদ্যোক্তা সোহেল বলেন, “মৌমাছি পালনে জায়গা লাগে কম, যত্নও সীমিত। সরিষা আর লিচুর মৌসুমে আয় সবচেয়ে ভালো হয়।” তিনি নতুনদের বিনামূল্যে পরামর্শও দেন।\nকৃষি অফিস জানিয়েছে, মৌচাষে ফসলের পরাগায়নও বাড়ে — কৃষকের জন্যও লাভ।" },
+      { c:"fun", d:44, tm:"রাত ৮:১৫", e:"🎈", th:"c-pink", t:"বেলুন ফুলাতে গিয়ে যা হলো — বাচ্চাদের হাসি থামে না",
+        l:"জন্মদিনের সাজসজ্জায় বেলুন ফুলাচ্ছিলেন চাচা। একটা বেলুন ফুলতে ফুলতে এত বড় হলো যে সবাই তাকিয়ে রইল — তারপর ধুম করে ফাটল ঠিক চাচার মুখের সামনে!",
+        b:"চাচা ভড়কে গেলেও বাচ্চারা হাসতে হাসতে গড়াগড়ি। ভিডিওতে সেই মুহূর্ত ধরা পড়েছে — এখন আত্মীয়দের গ্রুপে সেটাই সবচেয়ে বেশি শেয়ার হওয়া ভিডিও।\nচাচা ঘোষণা দিয়েছেন, পরেরবার বেলুন ফুলাবে পাম্প দিয়ে। বাচ্চারা অবশ্য চায়, চাচাই ফুলাক!" },
+      /* ---------- ৫৫ দিন আগে ---------- */
+      { c:"life", d:55, tm:"সকাল ৮:৪০", e:"🌿", th:"c-green", t:"তুলসী গাছের যত্ন: কেন মরে যায়, কীভাবে বাঁচাবেন",
+        l:"অনেকের বাড়িতেই তুলসী গাছ হঠাৎ শুকিয়ে যায়। কারণ বেশিরভাগ সময় পানি দেওয়ার ভুল — হয় বেশি, নয়তো কম।",
+        b:"তুলসী রোদ পছন্দ করে — দিনে অন্তত ৪-৫ ঘণ্টা রোদ পায় এমন জায়গায় রাখুন। পানি দিন মাটি শুকালেই, কিন্তু টবে পানি জমতে দেবেন না। মঞ্জরি নিয়মিত ছেঁটে দিলে গাছ ঝোপালো হয়।\nশীতে তুলসীকে ঠান্ডা বাতাস থেকে বাঁচান — এই সময়টায়ই গাছ সবচেয়ে বেশি মরে।" },
+      { c:"sport", d:55, tm:"দুপুর ১:৪০", e:"♟️", th:"c-blue", t:"দাবা প্রতিযোগিতায় সবাইকে হারিয়ে শীর্ষে কলেজছাত্র",
+        l:"জেলা দাবা চ্যাম্পিয়নশিপে অভিজ্ঞ খেলোয়াড়দের হারিয়ে শিরোপা জিতলেন কলেজ পড়ুয়া তরুণ। ফাইনাল ম্যাচটি চলে প্রায় তিন ঘণ্টা।",
+        b:"তিনি বলেন, “দাবা আমাকে ধৈর্য শিখিয়েছে। প্রতিটা চালের আগে তিনটা সম্ভাবনা ভাবি।” তার মতে, মোবাইল গেমের বদলে দাবার মতো খেলা মস্তিষ্কের জন্য অনেক ভালো।\nআয়োজকরা জানিয়েছেন, আগামী বছর থেকে স্কুল পর্যায়েও দাবা টুর্নামেন্ট হবে।" },
+      { c:"news", d:55, tm:"বিকেল ৫:০০", e:"🚑", th:"c-red", t:"রক্তদান শিবিরে তরুণদের সাড়া, সংগ্রহ ২০০ ব্যাগ",
+        l:"“রক্ত দিন, জীবন বাঁচান” — এই আহ্বানে সাড়া দিয়ে শিবিরে ভিড় করেছিলেন শত শত তরুণ। দিনশেষে সংগ্রহ হয়েছে প্রায় ২০০ ব্যাগ রক্ত।",
+        b:"প্রথমবার রক্ত দেওয়া ছাত্রী শারমিন বলেন, “ভয় লাগছিল, কিন্তু দেওয়ার পর মনে হলো — এত সহজে এত বড় কাজ! আবার দেব।”\nআয়োজকরা জানান, সংগৃহীত রক্ত জেলার হাসপাতালগুলোতে জরুরি প্রয়োজনে ব্যবহার হবে।" },
+      { c:"story", d:55, tm:"রাত ৯:৩০", e:"🧳", th:"c-orange", t:"প্রবাসী ছেলের ফেরা",
+        l:"আট বছর পর দেশে ফিরল রফিক। মা জানতেন না — সারপ্রাইজ দেবে বলে কাউকে বলেনি। রাতে দরজায় কড়া নাড়তেই মা দরজা খুলে থমকে গেলেন।",
+        b:"মা প্রথমে বিশ্বাসই করতে পারেননি। তারপর ছেলেকে জড়িয়ে ধরে কাঁদলেন অনেকক্ষণ। পাড়ার লোকজন জড়ো হয়ে গেল রফিককে দেখতে।\nরফিক বলল, “বিদেশে সব আছে — টাকা, সুবিধা। কিন্তু মায়ের হাতের রান্না আর এই উঠোনটা নেই। এবার থেকে বছরে একবার হলেও আসব।”" },
+      /* ---------- ৬৮ দিন আগে ---------- */
+      { c:"tech", d:68, tm:"সকাল ১০:০০", e:"📧", th:"c-blue", t:"ইমেইল অ্যাকাউন্ট সুরক্ষিত রাখার ৩টা জরুরি নিয়ম",
+        l:"ইমেইল হ্যাক হলে বিপদ শুধু ইমেইলেই থাকে না — ব্যাংক, সামাজিক মাধ্যম, সবকিছুর চাবি থাকে এই এক অ্যাকাউন্টে। তাই সুরক্ষা জরুরি।",
+        b:"এক. শক্তিশালী ও আলাদা পাসওয়ার্ড ব্যবহার করুন — জন্মতারিখ বা নাম নয়। দুই. টু-স্টেপ ভেরিফিকেশন অবশ্যই চালু করুন। তিন. অচেনা ইমেইলের লিংকে ক্লিক করে লগইন করবেন না — আগে ঠিকানা যাচাই করুন।\nমাঝে মাঝে লগইন হিস্ট্রি দেখে নিন — অচেনা ডিভাইস দেখলেই পাসওয়ার্ড বদলে ফেলুন।" },
+      { c:"fun", d:68, tm:"দুপুর ১২:৩০", e:"🍦", th:"c-pink", t:"আইসক্রিম কিনতে গিয়ে পুরো পাড়ার বাচ্চাদের খাওয়ালেন বৃদ্ধ",
+        l:"আইসক্রিমওয়ালার গাড়ি ঘিরে দাঁড়িয়ে ছিল একদল বাচ্চা — পকেটে কারো টাকা আছে, কারো নেই। পাশ দিয়ে যাওয়া বৃদ্ধ থামলেন, তারপর যা করলেন তাতে সবার মুখে হাসি।",
+        b:"তিনি সব বাচ্চার জন্য আইসক্রিম কিনে দিলেন। বললেন, “আমার নাতি-নাতনিরা দূরে থাকে। তোমাদের হাসি দেখলেই ওদের দেখা হয়।”\nবাচ্চারা তাকে এখন “আইসক্রিম দাদু” বলে ডাকে। গাড়িওয়ালা বলেন, দাদু এখন মাঝে মাঝেই আসেন এই পাড়ায়।" },
+      { c:"life", d:68, tm:"বিকেল ৪:১০", e:"🪴", th:"c-teal", t:"ইনডোর গাছের জন্য আলো কম? এই গাছগুলো বাঁচবে সহজে",
+        l:"ঘরের ভেতরে রোদ কম আসে বলে গাছ রাখা যায় না — এই ধারণা ভুল। কম আলোতেও দিব্যি বেঁচে থাকে এমন গাছ অনেক আছে।",
+        b:"স্নেক প্ল্যান্ট, মানি প্ল্যান্ট আর জিজি প্ল্যান্ট — এই তিনটা প্রায় অবহেলাতেও বাঁচে। পানি কম লাগে, আলোও কম হলেই চলে। অফিসের ডেস্ক বা বসার ঘরের জন্য দারুণ।\nগাছ ঘরের বাতাস পরিষ্কার রাখে, আর সবুজ দেখলে মনও ভালো থাকে। শুরু করুন একটা দিয়েই।" },
+      { c:"news", d:68, tm:"সন্ধ্যা ৬:৫০", e:"🎨", th:"c-purple", t:"শিশুদের চিত্রাঙ্কন প্রতিযোগিতায় অংশ নিল ৫ শতাধিক খুদে শিল্পী",
+        l:"“আমার গ্রাম, আমার শহর” — এই বিষয়ে আঁকতে বসেছিল পাঁচ শতাধিক শিশু। রঙের ছোঁয়ায় তাদের কাগজে ফুটে উঠেছে নদী, মাঠ, স্কুল আর স্বপ্নের বাড়ি।",
+        b:"বিচারকরা বলেন, শিশুদের কল্পনা দেখে তারা মুগ্ধ। বিজয়ীদের পাশাপাশি সব অংশগ্রহণকারীকেই দেওয়া হয়েছে সনদ ও রঙের বাক্স।\nঅভিভাবকরা এমন আয়োজন আরও বেশি করার দাবি জানিয়েছেন।" },
+      /* ---------- ৮২ দিন আগে ---------- */
+      { c:"sport", d:82, tm:"সকাল ৯:২০", e:"🏏", th:"c-green", t:"অভিষেক টেস্টেই পাঁচ উইকেট — ইতিহাস গড়লেন তরুণ স্পিনার",
+        l:"টেস্ট অভিষেকেই পাঁচ উইকেট নিয়ে সবার নজর কাড়লেন তরুণ স্পিনার। তার ঘূর্ণিতে দ্বিতীয় ইনিংসে গুটিয়ে যায় প্রতিপক্ষ।",
+        b:"ম্যাচ শেষে তিনি বলেন, “সিনিয়ররা সাহস দিয়েছেন। আমি শুধু নিজের পরিকল্পনামতো বল করেছি।” কোচের মতে, তার ধৈর্য আর নিয়ন্ত্রণই সবচেয়ে বড় শক্তি।" },
+      { c:"story", d:82, tm:"দুপুর ১:৫০", e:"📻", th:"c-orange", t:"রেডিওটা এখনো বাজে",
+        l:"দাদার পুরনো রেডিওটা এখনো সকাল হলেই চালু করেন দাদি। খবর, গান, কৃষি অনুষ্ঠান — রেডিওর সঙ্গেই তার দিনের শুরু।",
+        b:"আমরা বলি, টিভি-মোবাইল থাকতে রেডিও কেন? দাদি হাসেন — “এই রেডিওতে তোমার দাদার গলা শুনি আমি। একসঙ্গে বসে খবর শুনতাম।”\nকিছু জিনিস প্রযুক্তি দিয়ে বদলানো যায় না। রেডিওটা শুধু যন্ত্র নয় — চল্লিশ বছরের সঙ্গী।" },
+      { c:"fun", d:82, tm:"বিকেল ৫:২০", e:"🐱", th:"c-yellow", t:"অনলাইন ক্লাসে ঢুকে পড়ল বিড়াল, শিক্ষকের প্রতিক্রিয়া ভাইরাল",
+        l:"অনলাইন ক্লাস চলছিল গম্ভীরভাবে। হঠাৎ এক ছাত্রের ক্যামেরায় হেঁটে এলো তার পোষা বিড়াল — সোজা এসে বসল কিবোর্ডের ওপর! স্ক্রিনে ভেসে উঠল একগাদা এলোমেলো অক্ষর।",
+        b:"শিক্ষক প্রথমে থমকে গেলেন, তারপর নিজেই হেসে বললেন, “মনে হচ্ছে বিড়ালটাও আজকের পাঠ নিতে চায়। ওকেও উপস্থিতি দিয়ে দিলাম!”\nক্লাসের সেই অংশের রেকর্ডিং এখন সবার প্রিয় — বিড়ালটা নাকি এখন স্কুলের অনানুষ্ঠানিক মাসকট।" },
+      { c:"life", d:82, tm:"রাত ৮:৪০", e:"🧘", th:"c-pink", t:"মানসিক চাপ কমাতে প্রতিদিনের ছোট্ট ৫টি অভ্যাস",
+        l:"কাজের চাপ, পারিবারিক টানাপোড়েন — মানসিক চাপ এখন সবার জীবনের অংশ। তবে ছোট ছোট অভ্যাসে চাপ অনেকটাই সামলানো যায়।",
+        b:"সকালে ৫ মিনিট গভীর শ্বাস-প্রশ্বাস নিন। দিনে অন্তত কিছুক্ষণ ফোন থেকে দূরে থাকুন। কাছের মানুষের সঙ্গে মন খুলে কথা বলুন। রাতে ঘুমের আগে দিনের ভালো ঘটনাগুলো মনে করুন। আর সপ্তাহে একদিন নিজের পছন্দের কাজে সময় দিন।\nচাপ একদিনে যাবে না — কিন্তু অভ্যাসগুলো ধীরে ধীরে মনকে হালকা করে।" },
+      /* ---------- ৯৭ দিন আগে ---------- */
+      { c:"news", d:97, tm:"সকাল ৯:৫০", e:"🌳", th:"c-green", t:"বৃক্ষরোপণ অভিযানে একদিনে লাগানো হলো ৫ হাজার চারা",
+        l:"পরিবেশ দিবস উপলক্ষে এলাকাজুড়ে চলল বৃক্ষরোপণ। স্কুলের ছাত্র থেকে বৃদ্ধ — সবাই মিলে একদিনে লাগিয়েছেন প্রায় পাঁচ হাজার চারা।",
+        b:"আয়োজকরা বলেন, শুধু লাগালেই হবে না — প্রতিটা চারার দায়িত্ব নিয়েছে একজন করে স্বেচ্ছাসেবী। বছর শেষে বেঁচে থাকা গাছের হিসাব প্রকাশ করা হবে।\nপরিবেশবিদরা বলছেন, এমন উদ্যোগ নিয়মিত হলে এলাকার তাপমাত্রা আর বাতাসের মানে ইতিবাচক বদল আসবে।" },
+      { c:"tech", d:97, tm:"দুপুর ১২:১০", e:"🗂️", th:"c-blue", t:"ফোনের স্টোরেজ বারবার ভরে যায়? এই ফাইলগুলোই আসল দোষী",
+        l:"“Storage full” — এই লেখাটা দেখেননি এমন মানুষ কম। অথচ বেশিরভাগ জায়গা খেয়ে বসে থাকে অপ্রয়োজনীয় ফাইল, যেগুলো আমরা খেয়ালই করি না।",
+        b:"সবচেয়ে বড় দোষী মেসেজিং অ্যাপের ডাউনলোড ফোল্ডার — শুভেচ্ছার ভিডিও আর ছবিতে গিগাবাইটের পর গিগাবাইট। তারপর আছে ডুপ্লিকেট ছবি আর ভুলে যাওয়া স্ক্রিন রেকর্ডিং।\nমাসে একদিন ১০ মিনিট সময় দিয়ে এগুলো পরিষ্কার করুন। দরকারি ছবি ক্লাউডে তুলে রাখুন — ফোনও হালকা থাকবে, স্মৃতিও নিরাপদ।" },
+      { c:"fun", d:97, tm:"বিকেল ৪:৩০", e:"🎤", th:"c-red", t:"করাওকে প্রতিযোগিতায় দাদার গান শুনে বিচারকরা দাঁড়িয়ে হাততালি",
+        l:"পারিবারিক অনুষ্ঠানের করাওকে প্রতিযোগিতায় নাম লেখালেন ৬৮ বছরের দাদা। সবাই ভেবেছিল মজা হবে — কিন্তু তিনি পুরনো দিনের গান এমন দরদ দিয়ে গাইলেন যে বিচারকরা দাঁড়িয়ে হাততালি দিলেন!",
+        b:"দাদা বলেন, যৌবনে তিনি গানের দলেই ছিলেন। সংসারের চাপে গান ছাড়তে হয়েছিল। নাতি-নাতনিরাই তাকে আবার মঞ্চে তুলেছে।\nপ্রতিযোগিতায় প্রথম পুরস্কারটাও গেছে দাদার ঝুলিতেই। তার কথা — “শখের কোনো বয়স হয় না।”" },
+      { c:"sport", d:97, tm:"সন্ধ্যা ৭:১০", e:"🚴", th:"c-teal", t:"সাইকেল র‍্যালিতে অংশ নিল তিন শতাধিক মানুষ",
+        l:"সুস্থ জীবনের বার্তা নিয়ে শহরে অনুষ্ঠিত হলো সাইকেল র‍্যালি। শিশু থেকে বৃদ্ধ — তিন শতাধিক মানুষ অংশ নেন ১০ কিলোমিটারের এই র‍্যালিতে।",
+        b:"আয়োজকরা বলেন, যানজট আর দূষণ কমাতে সাইকেলের বিকল্প নেই। অংশগ্রহণকারীদের অনেকেই জানান, তারা এখন সপ্তাহে অন্তত দুদিন সাইকেলে অফিস যাওয়ার পরিকল্পনা করছেন।\nর‍্যালি শেষে সবার হাতে তুলে দেওয়া হয় গাছের চারা।" },
+      /* ---------- ১১৫ দিন আগে ---------- */
+      { c:"story", d:115, tm:"সকাল ১০:১৫", e:"🪁", th:"c-purple", t:"হারানো ঘুড়িটা ফিরে এলো এক বছর পর",
+        l:"গত বছর উৎসবে প্রিয় ঘুড়িটা সুতো ছিঁড়ে উড়ে গিয়েছিল দূরে। ছোট্ট রাহাতের মন খারাপ ছিল অনেকদিন। এবারের উৎসবে ঘটল অবিশ্বাস্য কাণ্ড!",
+        b:"পাশের গ্রামের এক ছেলে ঘুড়ি ওড়াতে এসেছে — রাহাত দেখে থমকে গেল, ঘুড়িটার গায়ে তার নিজের হাতে আঁকা তারা চিহ্ন! ছেলেটা বলল, ঘুড়িটা তাদের বাড়ির গাছে আটকে ছিল এক বছর।\nদুই ছেলের মধ্যে ঘুড়ি নিয়ে টানাটানি হয়নি — বরং তারা এখন বন্ধু। ঘুড়িটা এখন দুজন মিলেই ওড়ায়।" },
+      { c:"life", d:115, tm:"দুপুর ১:২৫", e:"🍋", th:"c-yellow", t:"লেবুর খোসা ফেলে দেন? জানুন এর ৫টি অবিশ্বাস্য ব্যবহার",
+        l:"লেবুর রস ব্যবহারের পর খোসাটা সোজা যায় ডাস্টবিনে। অথচ এই খোসাই ঘরের অনেক কাজে লাগে — জানলে আর ফেলবেন না।",
+        b:"লেবুর খোসা ঘষলে কাটিং বোর্ডের দুর্গন্ধ দূর হয়। শুকনো খোসা আলমারিতে রাখলে পোকা আসে না। খোসা সিদ্ধ পানি দিয়ে মোছা করলে মেঝে ঝকঝকে হয়। চায়ে এক টুকরো খোসা দিলে আসে সুন্দর ঘ্রাণ। আর বাসন মাজার সময় খোসা ঘষলে তেল-চর্বি ওঠে সহজে।\nছোট্ট জিনিস, কিন্তু কাজের বেলায় বড়।" },
+      { c:"news", d:115, tm:"বিকেল ৩:৫৫", e:"📚", th:"c-blue", t:"মোবাইল লাইব্রেরির গাড়ি পৌঁছাচ্ছে প্রত্যন্ত গ্রামে",
+        l:"বই নিয়ে গ্রামে গ্রামে ঘুরছে ভ্রাম্যমাণ লাইব্রেরির গাড়ি। যেসব গ্রামে কোনো লাইব্রেরি নেই, সেখানকার শিশুদের কাছে বই পৌঁছে দিচ্ছে এই উদ্যোগ।",
+        b:"গাড়িতে আছে প্রায় দুই হাজার বই — গল্প, ছড়া, বিজ্ঞান, ইতিহাস। সপ্তাহে একদিন করে প্রতিটা গ্রামে যায় গাড়ি। শিশুরা বই বদলে নিতে পারে বিনামূল্যে।\nউদ্যোক্তা বলেন, “একটা বই একটা শিশুর জীবন বদলে দিতে পারে। আমরা শুধু পৌঁছে দেওয়ার কাজটা করছি।”" },
+      { c:"fun", d:115, tm:"রাত ৮:২০", e:"🧦", th:"c-orange", t:"একজোড়া মোজা হারিয়ে যাওয়ার রহস্য — সবার বাড়ির গল্প",
+        l:"ওয়াশিং মেশিনে দুটো মোজা দিলেন, বের হলো একটা! এই রহস্যের সমাধান আজও হয়নি পৃথিবীর কোথাও। তবে এই “হারানো মোজা” নিয়েই পরিবারে পরিবারে জমে ওঠে হাসির গল্প।",
+        b:"এক গৃহিণী বলেন, তার বাসায় এক পায়ের মোজার আলাদা ঝুড়িই আছে — “জোড়া ফিরে আসার” অপেক্ষায়! কেউ বলেন, মোজা হারায় না — লুকিয়ে থাকে বিছানার চাদরের ভাঁজে।\nআপনার বাড়িতেও নিশ্চয়ই আছে এমন এক-পায়ের মোজার সংগ্রহ। রহস্য যাই হোক, হাসিটা সবার জন্যই সত্যি।" },
+      /* ---------- ১৩৫ দিন আগে ---------- */
+      { c:"news", d:135, tm:"সকাল ৯:১০", e:"🏆", th:"c-yellow", t:"জাতীয় বিজ্ঞান মেলায় পুরস্কার জিতল গ্রামের স্কুলের প্রকল্প",
+        l:"বৃষ্টির পানি সংরক্ষণের সহজ মডেল বানিয়ে জাতীয় বিজ্ঞান মেলায় পুরস্কার জিতেছে গ্রামের এক স্কুলের তিন শিক্ষার্থী। তাদের প্রকল্পের খরচ মাত্র কয়েকশ টাকা!",
+        b:"শিক্ষার্থীরা জানায়, গ্রামে পানির সমস্যা দেখেই এই আইডিয়া। শিক্ষক বলেন, “সীমিত উপকরণ দিয়েই ওরা প্রমাণ করেছে — বিজ্ঞান মানে বড় ল্যাব নয়, চোখ খোলা রেখে সমস্যার সমাধান খোঁজা।”\nবিদ্যালয়ে ফিরলে তাদের সংবর্ধনা দেয় এলাকাবাসী।" },
+      { c:"story", d:135, tm:"দুপুর ১২:৪৫", e:"🌅", th:"c-orange", t:"ভোরের ট্রেনের জানালায় দেখা সেই মুখ",
+        l:"ভোরের ট্রেনে ঢাকা যাচ্ছিলাম। জানালার পাশের সিটে বসা বৃদ্ধা বারবার তাকাচ্ছিলেন বাইরে। কথা শুরু হতেই জানলাম — চল্লিশ বছর পর তিনি ফিরছেন নিজের গ্রামে।",
+        b:"বৃদ্ধা বললেন, “বিয়ে হয়ে শহরে গিয়েছিলাম। তারপর সংসার, ছেলেমেয়ে — গ্রামে যাওয়া হয়নি। এখন নাতির বিয়ে উপলক্ষে যাচ্ছি। গ্রামটা কি আগের মতো আছে?”\nট্রেন থেকে নামার সময় তার হাতে ছিল ছোট্ট একটা ব্যাগ আর চোখে ছিল অদ্ভুত আলো। কিছু ফেরা শুধু যাত্রা নয় — পুরো জীবনের বৃত্ত পূর্ণ হওয়া।" },
+      { c:"tech", d:135, tm:"বিকেল ৪:০৫", e:"📺", th:"c-teal", t:"টিভি কেনার সময় স্ক্রিন সাইজ বাছাইয়ের সহজ হিসাব",
+        l:"বড় টিভি মানেই ভালো অভিজ্ঞতা নয় — ঘরের আকারের সঙ্গে মিলিয়ে সাইজ বাছাই করলেই চোখের আরাম আর ছবির মজা দুটোই পাওয়া যায়।",
+        b:"সাধারণ নিয়ম: যত ফুট দূর থেকে দেখবেন, তার প্রায় দেড় গুণ ইঞ্চি স্ক্রিন উপযুক্ত। ৮ ফুট দূরত্বের জন্য ৪৩-৫০ ইঞ্চিই যথেষ্ট। এর চেয়ে বড় হলে চোখে চাপ পড়ে।\nকেনার আগে দোকানে নিজের দেখার দূরত্ব থেকে ছবি দেখে নিন — কাগজের স্পেসিফিকেশনের চেয়ে চোখের বিচারই বড়।" },
+      { c:"life", d:135, tm:"সন্ধ্যা ৬:৩০", e:"🫖", th:"c-pink", t:"বিকেলের চায়ের আড্ডা কেন এত প্রিয় আমাদের",
+        l:"বিকেল হলেই চায়ের কাপে চুমুক আর গল্প — এই আড্ডা বাঙালির জীবনের অবিচ্ছেদ্য অংশ। মনোবিজ্ঞানীরা বলছেন, এই আড্ডা শুধু অভ্যাস নয়, মানসিক স্বাস্থ্যের জন্যও ভালো।",
+        b:"সারাদিনের ক্লান্তির পর কাছের মানুষদের সঙ্গে হালকা গল্প মনকে চাপমুক্ত করে। পুরনো দিনের আড্ডায় ছিল না ফোনের ব্যাঘাত — এখন অনেকেই আড্ডায় “ফোন দূরে” নিয়ম চালু করছেন।\nআজ বিকেলে প্রিয়জনদের নিয়ে বসুন এক কাপ চা হাতে। গল্পটা হোক ফোন ছাড়া।" }
+      ];
+
+      /* ================================================================
+         রেন্ডারিং ও ইন্টারঅ্যাকশন
+         ================================================================ */
+      (function(){
+        "use strict";
+        var CATNAMES = { news:"খবর", story:"গল্প", fun:"বিনোদন", sport:"খেলা", tech:"প্রযুক্তি", life:"লাইফস্টাইল" };
+        var BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+        function toBn(n){ return String(n).split("").map(function(ch){ return BN[+ch] || ch; }).join(""); }
+        function dateOf(d){ var t = new Date(); t.setHours(12,0,0,0); t.setDate(t.getDate() - d); return t; }
+        function fmtFull(d){ return dateOf(d).toLocaleDateString("bn-BD", { weekday:"long", day:"numeric", month:"long", year:"numeric" }); }
+        function fmtShort(d){ return dateOf(d).toLocaleDateString("bn-BD", { day:"numeric", month:"long", year:"numeric" }); }
+        function relLabel(d){
+          if(d === 0) return "আজ";
+          if(d === 1) return "গতকাল";
+          if(d === 2) return "পরশু";
+          return toBn(d) + " দিন আগে";
+        }
+
+        POSTS.sort(function(a,b){ return a.d - b.d; });
+        POSTS.forEach(function(p, i){ p._i = i; });
+
+        var groups = [], gmap = {};
+        POSTS.forEach(function(p){
+          if(!gmap[p.d]){ gmap[p.d] = { d:p.d, posts:[] }; groups.push(gmap[p.d]); }
+          gmap[p.d].posts.push(p);
+        });
+
+        var maxD = groups.length ? groups[groups.length-1].d : 0;
+        document.getElementById("siteStats").textContent =
+          "🗂️ মোট " + toBn(POSTS.length) + "টি পোস্ট · আর্কাইভ: " + fmtShort(maxD) + " থেকে আজ পর্যন্ত · প্রতিদিন নতুন পোস্ট";
+
+        /* ---------- ইন-ফিড বিজ্ঞাপন পুল (প্রতি ৩ পোস্টে একটি) ---------- */
+        var adPool = [
+          { type:"wide", cls:"c-red",    big:"⚡ ফ্ল্যাশ সেল — মাত্র ২ ঘণ্টা বাকি!", small:"সব পণ্যে অর্ধেক দাম, ফ্রি ডেলিভারি সহ", cta:"" },
+          { type:"box",  cls:"c-green",  big:"🎮 নতুন গেম এসেছে!", small:"ডাউনলোড করলেই ৫০০ কয়েন ফ্রি বোনাস", cta:"খেলুন এখনই" },
+          { type:"wide", cls:"c-blue",   big:"📶 সবচেয়ে সস্তা ইন্টারনেট প্যাক", small:"৩০ GB মাত্র ১৯৯ টাকায় — মেয়াদ ৩০ দিন", cta:"" },
+          { type:"box",  cls:"c-purple", big:"⌚ স্মার্টওয়াচে ৫০% ছাড়", small:"ওয়াটারপ্রুফ, হার্ট-রেট সেন্সর সহ", cta:"কিনুন" },
+          { type:"wide", cls:"c-green",  big:"🎁 লাকি ড্র — স্মার্টফোন জেতার সুযোগ!", small:"অংশ নিতে ক্লিক করুন, ড্র প্রতি শুক্রবার", cta:"" },
+          { type:"box",  cls:"c-orange", big:"🍔 বার্গার কিনলেই একটা ফ্রি!", small:"আজকের স্পেশাল অফার — হোম ডেলিভারি ফ্রি", cta:"অর্ডার করুন" },
+          { type:"wide", cls:"c-teal",   big:"✈️ বিমান টিকিটে ৩০% ক্যাশব্যাক", small:"দেশ-বিদেশ সব রুটে — বুকিং চলছে", cta:"" },
+          { type:"box",  cls:"c-pink",   big:"👗 ফ্যাশন সেল! সব পোশাকে ছাড়", small:"নতুন কালেকশন এসেছে — মাত্র ৪৯৯ টাকা থেকে", cta:"শপিং করুন" }
+        ];
+        var nativePool = [
+          { cls:"c-green", emoji:"💸", h:"মোবাইলে গেম খেলেই নগদ পুরস্কার — হাজারো মানুষ আয় করছে", p:"এখনই জয়েন করুন, প্রথম খেলাতেই ওয়েলকাম বোনাস পাবেন।" },
+          { cls:"c-orange", emoji:"🏍️", h:"নতুন বাইক মাত্র ৫,০০০ টাকা ডাউন পেমেন্টে — কিস্তি সুবিধা সহ", p:"সারাদেশের সব শোরুমে অফার চলছে, স্টক সীমিত।" },
+          { cls:"c-purple", emoji:"📚", h:"ঘরে বসে ইংরেজি শিখুন — প্রথম ক্লাস সম্পূর্ণ ফ্রি", p:"লাইভ ক্লাস, সার্টিফিকেট আর প্র্যাকটিস — সব এক অ্যাপে।" },
+          { cls:"c-teal", emoji:"🏠", h:"ঢাকায় ফ্ল্যাট ভাড়া — লিফট ও জেনারেটর সহ", p:"পরিবারের জন্য সেরা লোকেশন, ছবি ও বিস্তারিত দেখতে ক্লিক করুন।" }
+        ];
+        var adCounter = 0;
+        function nextAdHtml(){
+          adCounter++;
+          if(adCounter === 2){
+            return '<section class="ad-video ad-wide" data-ad-slot="in-feed-video">' +
+              '<div class="ad-slot"><span class="ad-tag">Video Ad · ভিডিও বিজ্ঞাপন</span>' +
+              '<button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>' +
+              '<div class="creative"><button class="play-btn pulse" aria-label="ভিডিও চালু করুন">▶</button>' +
+              '<div class="big">📺 ভিডিও বিজ্ঞাপন</div><div class="small video-note">চালু করতে প্লে বোতামে চাপ দাও</div></div>' +
+              '<div class="progress"></div></div></section>';
+          }
+          if(adCounter % 4 === 0){
+            var n = nativePool[(adCounter/4 - 1) % nativePool.length];
+            return '<a class="native-item" href="#" onclick="return false" data-ad-slot="in-feed-native">' +
+              '<div class="native-thumb ' + n.cls + '">' + n.emoji + '</div><div>' +
+              '<span class="native-badge">Sponsored · বিজ্ঞাপন</span><h3>' + n.h + '</h3><p>' + n.p + '</p></div></a>';
+          }
+          var a = adPool[(adCounter - 1) % adPool.length];
+          var inner = '<div class="big">' + a.big + '</div><div class="small">' + a.small + '</div>' +
+            (a.cta ? '<span class="cta">' + a.cta + '</span>' : '');
+          return '<section class="' + (a.type === "box" ? "ad-box" : "ad-wide") + '" data-ad-slot="in-feed-' + adCounter + '">' +
+            '<div class="ad-slot"><span class="ad-tag">Ad · বিজ্ঞাপন</span>' +
+            '<button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>' +
+            '<a class="creative ' + a.cls + '" href="#" onclick="return false">' + inner + '</a></div></section>';
+        }
+
+        function postHtml(p){
+          return '<article class="post" data-cat="' + p.c + '">' +
+            '<div class="thumb ' + p.th + '">' + p.e + '</div>' +
+            '<div class="post-meta"><span class="chip ' + p.c + '">' + CATNAMES[p.c] + '</span>' +
+            '<time>🕐 ' + relLabel(p.d) + ' · ' + p.tm + ' · ' + fmtShort(p.d) + '</time></div>' +
+            '<h3><button data-open="' + p._i + '">' + p.t + '</button></h3>' +
+            '<p>' + p.l + '</p>' +
+            '<button class="read-full" data-open="' + p._i + '">সম্পূর্ণ পড়ুন →</button>' +
+            '<div class="post-foot"><button class="react">❤️ পছন্দ</button><button class="react">😮 অবাক</button><button class="react">👍 দারুণ</button></div>' +
+            '</article>';
+        }
+        function dateHeadHtml(g){
+          return '<div class="date-head"><span class="d">📅 ' + relLabel(g.d) + ' — ' + fmtFull(g.d) + '</span>' +
+            '<div class="bar"></div><span class="cnt">' + toBn(g.posts.length) + 'টি পোস্ট</span></div>';
+        }
+
+        var feed = document.getElementById("feed");
+        var moreBtn = document.getElementById("moreBtn");
+        var filterCat = "all";
+        var groupsShown = 0;
+        var postSinceAd = 0;
+
+        function renderGroups(list){
+          var html = "";
+          list.forEach(function(g){
+            var visible = filterCat === "all" ? g.posts : g.posts.filter(function(p){ return p.c === filterCat; });
+            if(!visible.length) return;
+            html += dateHeadHtml({ d:g.d, posts:visible });
+            visible.forEach(function(p){
+              html += postHtml(p);
+              postSinceAd++;
+              if(postSinceAd >= 3){ html += nextAdHtml(); postSinceAd = 0; }
+            });
+          });
+          return html;
+        }
+        function updateMoreBtn(){
+          if(filterCat !== "all"){ moreBtn.style.display = "none"; return; }
+          moreBtn.style.display = "";
+          if(groupsShown >= groups.length){
+            moreBtn.disabled = true;
+            moreBtn.textContent = "🗂️ আর্কাইভের সব পোস্ট দেখা শেষ — মোট " + toBn(POSTS.length) + "টি পোস্ট";
+          } else {
+            moreBtn.disabled = false;
+            moreBtn.textContent = "⬇ আরও পুরনো পোস্ট দেখুন (আর্কাইভ)";
+          }
+        }
+        function showInitialFeed(){
+          feed.innerHTML = "";
+          adCounter = 0; postSinceAd = 0;
+          var first = groups.slice(0, 3);
+          groupsShown = first.length;
+          feed.innerHTML = renderGroups(first);
+          updateMoreBtn();
+        }
+        moreBtn.addEventListener("click", function(){
+          var next = groups.slice(groupsShown, groupsShown + 3);
+          if(!next.length) return;
+          var prevHeads = feed.querySelectorAll(".date-head").length;
+          groupsShown += next.length;
+          var wrap = document.createElement("div");
+          wrap.innerHTML = renderGroups(next);
+          while(wrap.firstChild) feed.appendChild(wrap.firstChild);
+          updateMoreBtn();
+          var heads = feed.querySelectorAll(".date-head");
+          if(heads[prevHeads]) heads[prevHeads].scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        /* ---------- ক্যাটাগরি ফিল্টার ---------- */
+        document.querySelectorAll(".cat").forEach(function(cat){
+          cat.addEventListener("click", function(){
+            document.querySelectorAll(".cat").forEach(function(c){ c.classList.remove("active"); });
+            cat.classList.add("active");
+            filterCat = cat.getAttribute("data-filter");
+            if(filterCat === "all"){ showInitialFeed(); }
+            else {
+              adCounter = 0; postSinceAd = 0;
+              feed.innerHTML = renderGroups(groups);
+              updateMoreBtn();
+            }
+            window.scrollTo({ top:0, behavior:"smooth" });
+          });
+        });
+
+        /* ---------- আর্টিকেল ভিউ ---------- */
+        var feedView = document.getElementById("feedView");
+        var articleView = document.getElementById("articleView");
+        function midAdHtml(){
+          return '<section class="ad-box" data-ad-slot="article-middle">' +
+            '<div class="ad-slot"><span class="ad-tag">Ad · বিজ্ঞাপন</span>' +
+            '<button class="ad-close" data-close aria-label="বন্ধ করুন">✕</button>' +
+            '<a class="creative c-blue" href="#" onclick="return false">' +
+            '<div class="big">🎧 ওয়্যারলেস ইয়ারবাডস</div><div class="small">মাত্র ৫৯৯ টাকা — ক্যাশ অন ডেলিভারি</div>' +
+            '<span class="cta">অর্ডার করুন</span></a></div></section>';
+        }
+        function openArticle(idx){
+          var p = POSTS[idx];
+          if(!p) return;
+          var thumb = document.getElementById("artThumb");
+          thumb.className = "thumb " + p.th;
+          thumb.textContent = p.e;
+          var chip = document.getElementById("artChip");
+          chip.className = "chip " + p.c;
+          chip.textContent = CATNAMES[p.c];
+          document.getElementById("artDate").textContent = "🕐 " + fmtFull(p.d) + " · " + p.tm;
+          document.getElementById("artTitle").textContent = p.t;
+          var paras = [p.l].concat(p.b.split("\n"));
+          var body = document.getElementById("artBody");
+          body.innerHTML = "";
+          paras.forEach(function(txt, i){
+            var el = document.createElement("p");
+            el.textContent = txt;
+            body.appendChild(el);
+            if(i === 0){
+              var tmp = document.createElement("div");
+              tmp.innerHTML = midAdHtml();
+              body.appendChild(tmp.firstChild);
+            }
+          });
+          var rel = POSTS.filter(function(x){ return x.c === p.c && x._i !== p._i; })
+            .concat(POSTS.filter(function(x){ return x.c !== p.c; })).slice(0, 3);
+          document.getElementById("relatedList").innerHTML = rel.map(function(r){
+            return '<a class="related-item" data-open="' + r._i + '"><b>' + r.t + '</b>' +
+              '<span>' + CATNAMES[r.c] + ' · ' + relLabel(r.d) + ' · ' + fmtShort(r.d) + '</span></a>';
+          }).join("");
+          feedView.style.display = "none";
+          articleView.style.display = "block";
+          window.scrollTo({ top:0 });
+        }
+        document.getElementById("backBtn").addEventListener("click", function(){
+          articleView.style.display = "none";
+          feedView.style.display = "";
+          window.scrollTo({ top:0 });
+        });
+
+        /* ---------- গ্লোবাল ক্লিক হ্যান্ডলার ---------- */
+        document.addEventListener("click", function(e){
+          var openBtn = e.target.closest("[data-open]");
+          if(openBtn){ openArticle(+openBtn.getAttribute("data-open")); return; }
+          var closeBtn = e.target.closest("[data-close]");
+          if(closeBtn){
+            if(closeBtn.disabled) return; /* টাইমার শেষ না হলে বন্ধ হবে না */
+            var slot = closeBtn.closest(".ad-slot");
+            if(slot) slot.style.display = "none";
+            return;
+          }
+          var reactBtn = e.target.closest(".react");
+          if(reactBtn){ reactBtn.classList.toggle("liked"); return; }
+          var play = e.target.closest(".play-btn");
+          if(play && !play.dataset.done){
+            play.dataset.done = "1";
+            var vslot = play.closest(".ad-slot");
+            var note2 = vslot.querySelector(".video-note");
+            var bar = vslot.querySelector(".progress");
+            play.style.display = "none";
+            if(note2) note2.textContent = "বিজ্ঞাপন চলছে…";
+            var start = Date.now(), dur = 15000;
+            var step = function(){
+              var pc = Math.min(100, (Date.now() - start) / dur * 100);
+              if(bar) bar.style.width = pc + "%";
+              if(pc < 100){ requestAnimationFrame(step); }
+              else if(note2){ note2.textContent = "বিজ্ঞাপন শেষ — ধন্যবাদ! 🎉"; }
+            };
+            requestAnimationFrame(step);
+          }
+        });
+
+        /* ================================================================
+           ★★★  অ্যাড টাইমার সিস্টেম  ★★★
+           ১) পপআপ অ্যাড — অটো-ক্লোজ টাইমার (এটাই মূল টাইমার):
+              ভিজিটর ✕ বোতাম না চাপলেও প্রতিটা পপআপ নির্দিষ্ট সময়
+              পর নিজে নিজেই বন্ধ হয়ে যাবে। সময় পপআপভেদে আলাদা —
+              ৮ থেকে ২০ সেকেন্ডের মধ্যে ভিন্ন ভিন্ন (নিচে POPUP_AUTO_CLOSE)।
+              পপআপের নিচে কাউন্টডাউন দেখা যায়: কত সেকেন্ড বাকি।
+              ✕ বোতাম প্রথম ৫ সেকেন্ড বন্ধ থাকে, তারপর চাপা যায়।
+           ২) ব্যানার/বক্স অ্যাড — ✕ বোতামের টাইমার:
+              ৫ সেকেন্ডের টাইমার শেষ হলেই কেবল ✕ কাজ করে, তার আগে
+              বন্ধ করা যায় না। বোতামের পাশের পিলে সেকেন্ড গোনা দেখা যায়।
+           ================================================================ */
+        var POPUP_AUTO_CLOSE = { interstitial: 8, popup2: 15 }; /* পপআপভেদে ৮–২০ সেকেন্ড */
+        var POPUP_GATE_SECONDS = 5;  /* পপআপে ✕ চালু হতে যত সেকেন্ড লাগবে */
+        var BANNER_GATE_SECONDS = 5; /* ব্যানারে ✕ চালু হতে যত সেকেন্ড লাগবে */
+
+        /* ---------- পপআপ অটো-ক্লোজ টাইমার ---------- */
+        function startPopupTimer(popupEl, closeBtn, noteEl2, autoSeconds){
+          var gateLeft = POPUP_GATE_SECONDS;
+          var autoLeft = autoSeconds;
+          closeBtn.disabled = true;
+          closeBtn.textContent = toBn(gateLeft);
+          function renderNote(){
+            noteEl2.textContent = "⏱ " + toBn(autoLeft) + " সেকেন্ডে বিজ্ঞাপনটি নিজে নিজে বন্ধ হয়ে যাবে";
+          }
+          renderNote();
+          var iv = setInterval(function(){
+            autoLeft--; gateLeft--;
+            if(gateLeft > 0){ closeBtn.textContent = toBn(gateLeft); }
+            else if(closeBtn.disabled){ closeBtn.disabled = false; closeBtn.textContent = "✕"; }
+            if(autoLeft > 0){ renderNote(); }
+            else { clearInterval(iv); popupEl.hidden = true; } /* ← নিজে নিজে বন্ধ */
+          }, 1000);
+          closeBtn.addEventListener("click", function(){
+            if(closeBtn.disabled) return;
+            clearInterval(iv);
+            popupEl.hidden = true;
+          });
+        }
+
+        /* প্রথম পপআপ — পেজ খুললেই আসে, ৮ সেকেন্ডে নিজে নিজে বন্ধ হয় */
+        startPopupTimer(
+          document.getElementById("interstitial"),
+          document.getElementById("interstitialClose"),
+          document.getElementById("countNote"),
+          POPUP_AUTO_CLOSE.interstitial
+        );
+
+        /* দ্বিতীয় পপআপ — ৩০ সেকেন্ড পর আসে, ১৫ সেকেন্ডে নিজে নিজে বন্ধ হয় */
+        var popup2 = document.getElementById("popup2");
+        setTimeout(function(){
+          popup2.hidden = false;
+          startPopupTimer(popup2, document.getElementById("popup2Close"),
+            document.getElementById("countNote2"), POPUP_AUTO_CLOSE.popup2);
+        }, 30000);
+
+        /* ---------- ব্যানার/বক্স অ্যাডের ✕ টাইমার ---------- */
+        function armAdClose(slot){
+          if(!slot || slot.getAttribute("data-timer-armed")) return;
+          var btn = slot.querySelector("[data-close]");
+          if(!btn) return;
+          slot.setAttribute("data-timer-armed", "1");
+          btn.disabled = true;
+          btn.textContent = toBn(BANNER_GATE_SECONDS);
+          var pill = document.createElement("span");
+          pill.className = "ad-timer";
+          pill.textContent = "⏱ " + toBn(BANNER_GATE_SECONDS) + " সেকেন্ড";
+          slot.appendChild(pill);
+          var leftB = BANNER_GATE_SECONDS;
+          var ivB = setInterval(function(){
+            leftB--;
+            if(leftB > 0){
+              btn.textContent = toBn(leftB);
+              pill.textContent = "⏱ " + toBn(leftB) + " সেকেন্ড";
+            } else {
+              clearInterval(ivB);
+              btn.disabled = false;
+              btn.textContent = "✕";
+              pill.textContent = "✕ বন্ধ করা যাবে";
+              pill.classList.add("done");
+              setTimeout(function(){ pill.style.opacity = "0"; }, 3000);
+            }
+          }, 1000);
+        }
+        document.querySelectorAll(".ad-slot").forEach(armAdClose);
+        /* পরে যোগ হওয়া ইন-ফিড / আর্টিকেলের অ্যাডেও অটোমেটিক টাইমার বসবে */
+        new MutationObserver(function(muts){
+          muts.forEach(function(m){
+            m.addedNodes.forEach(function(n){
+              if(n.nodeType !== 1) return;
+              if(n.classList && n.classList.contains("ad-slot")) armAdClose(n);
+              if(n.querySelectorAll) n.querySelectorAll(".ad-slot").forEach(armAdClose);
+            });
+          });
+        }).observe(document.body, { childList:true, subtree:true });
+
+        showInitialFeed();
+      })();
+    </script>
+  </body>
+</html>
